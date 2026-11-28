@@ -3015,11 +3015,10 @@ body.dark-mode{--purple:#a78bfa;--teal:#38bdf8;}
       </div>
       <div class="editor-nav" id="editor-nav-eco" style="display:none">
         <button class="editor-nav-btn active" onclick="setEditorTab(this,'ec-dati')">📋 Tipo & Datazione</button>
-        <button class="editor-nav-btn" onclick="setEditorTab(this,'ec-1')"><span class="step-num">1</span>Biometria Fetale</button>
+        <button class="editor-nav-btn" onclick="setEditorTab(this,'ec-1')">👶 Biometria Fetale</button>
         <button class="editor-nav-btn" onclick="setEditorTab(this,'ec-referti')">🖥️ Referti Ecografici</button>
-        <button class="editor-nav-btn" onclick="setEditorTab(this,'ec-doppler')">〜 Doppler</button>
         <button class="editor-nav-btn" onclick="setEditorTab(this,'ec-note')">📝 Note Ecografiche</button>
-        <button class="editor-nav-btn" onclick="setEditorTab(this,'ec-3')"><span class="step-num">2</span>Referto</button>
+        <button class="editor-nav-btn" onclick="setEditorTab(this,'ec-3')">✅ Referto</button>
       </div>
       <div class="editor-nav" id="editor-nav-pr" style="display:none">
         <button class="editor-nav-btn active" onclick="setEditorTab(this,'pp-1')"><span class="step-num">1</span>Anamnesi</button>
@@ -3632,25 +3631,26 @@ body.dark-mode{--purple:#a78bfa;--teal:#38bdf8;}
           <div id="ob-biometria" class="edit-panel">
             <div class="section-card">
               <h4 data-icon="👶">Biometria Fetale (percentili Paladini 2005, popolazione italiana)</h4>
-              <p style="font-size:.8rem;color:var(--label4);margin-bottom:12px">Inserisci epoca e misure: il percentile dei singoli parametri viene calcolato in automatico (curve Paladini 2005; 🔍 apre la tabella di riferimento). Per il peso fetale, inserisci tu il percentile.</p>
+              <p style="font-size:.8rem;color:var(--label4);margin-bottom:12px">Inserisci epoca e misure: il percentile dei singoli parametri viene calcolato in automatico (🔍 apre la tabella di riferimento). Il peso fetale è calcolato con la formula di Hadlock.</p>
               <div class="field-row r2" style="margin-bottom:10px">
-                <div class="form-group"><label class="form-label">Epoca gestazionale (es. 24+3)</label><input id="ob-bio-epoca" placeholder="es. 24+3" oninput="aggiornaPercentili()"></div>
-                <div class="form-group"></div>
+                <div class="form-group"><label class="form-label">Epoca gestazionale (es. 24+3)</label><input id="ob-bio-epoca" placeholder="es. 24+3" oninput="aggiornaBioDop('ob')"></div>
+                <div class="form-group"><label class="form-label">CRL (mm)</label><input id="ob-bio-crl" inputmode="decimal" placeholder="es. 65"></div>
               </div>
               <div class="field-row r2" style="margin-bottom:10px">
-                <div class="form-group"><label class="form-label">DBP (mm) <button type="button" class="tab-rif-btn" onclick="apriTabellaBiometria('bpd')" title="Tabella di riferimento (Paladini 2005)">🔍</button></label><input id="ob-bio-bpd" placeholder="es. 61" oninput="calcEFWOb();aggiornaPercentili()"><div class="perc-badge" id="ob-perc-bpd"></div></div>
-                <div class="form-group"><label class="form-label">CC (mm) <button type="button" class="tab-rif-btn" onclick="apriTabellaBiometria('hc')" title="Tabella di riferimento (Paladini 2005)">🔍</button></label><input id="ob-bio-hc" placeholder="es. 219" oninput="calcEFWOb();aggiornaPercentili()"><div class="perc-badge" id="ob-perc-hc"></div></div>
+                <div class="form-group"><label class="form-label">DBP (mm) <button type="button" class="tab-rif-btn" onclick="apriTabellaBiometria('bpd')" title="Tabella di riferimento (Paladini 2005)">🔍</button></label><input id="ob-bio-bpd" inputmode="decimal" placeholder="es. 61" oninput="aggiornaBioDop('ob')"><div class="perc-badge" id="ob-perc-bpd"></div></div>
+                <div class="form-group"><label class="form-label">CC (mm) <button type="button" class="tab-rif-btn" onclick="apriTabellaBiometria('hc')" title="Tabella di riferimento (Paladini 2005)">🔍</button></label><input id="ob-bio-hc" inputmode="decimal" placeholder="es. 219" oninput="aggiornaBioDop('ob')"><div class="perc-badge" id="ob-perc-hc"></div></div>
               </div>
               <div class="field-row r2" style="margin-bottom:10px">
-                <div class="form-group"><label class="form-label">CA (mm) <button type="button" class="tab-rif-btn" onclick="apriTabellaBiometria('ac')" title="Tabella di riferimento (Paladini 2005)">🔍</button></label><input id="ob-bio-ac" placeholder="es. 191" oninput="calcEFWOb();aggiornaPercentili()"><div class="perc-badge" id="ob-perc-ac"></div></div>
-                <div class="form-group"><label class="form-label">LF (mm) <button type="button" class="tab-rif-btn" onclick="apriTabellaBiometria('fl')" title="Tabella di riferimento (Paladini 2005)">🔍</button></label><input id="ob-bio-fl" placeholder="es. 42" oninput="calcEFWOb();aggiornaPercentili()"><div class="perc-badge" id="ob-perc-fl"></div></div>
+                <div class="form-group"><label class="form-label">CA (mm) <button type="button" class="tab-rif-btn" onclick="apriTabellaBiometria('ac')" title="Tabella di riferimento (Paladini 2005)">🔍</button></label><input id="ob-bio-ac" inputmode="decimal" placeholder="es. 191" oninput="aggiornaBioDop('ob')"><div class="perc-badge" id="ob-perc-ac"></div></div>
+                <div class="form-group"><label class="form-label">LF (mm) <button type="button" class="tab-rif-btn" onclick="apriTabellaBiometria('fl')" title="Tabella di riferimento (Paladini 2005)">🔍</button></label><input id="ob-bio-fl" inputmode="decimal" placeholder="es. 42" oninput="aggiornaBioDop('ob')"><div class="perc-badge" id="ob-perc-fl"></div></div>
               </div>
               <div class="field-row r2">
-                <div class="form-group"><label class="form-label">Peso Fetale Stimato (EFW, formula di Hadlock) — calcolato automaticamente</label><input id="ob-bio-peso" readonly style="background:var(--surface2);font-weight:700" placeholder="compilare DBP, CC, CA, LF"><div class="perc-badge" id="ob-perc-peso"></div></div>
+                <div class="form-group"><label class="form-label">Peso fetale stimato (g) — calcolato automaticamente</label><input id="ob-bio-peso" readonly style="background:var(--surface2);font-weight:700" placeholder="compilare CC, CA, LF (DBP consigliato)"><div class="perc-badge" id="ob-perc-peso"></div></div>
                 <div class="form-group"><label class="form-label">Percentile peso (manuale, opzionale)</label><input id="ob-bio-peso-perc" placeholder="es. 50°"></div>
               </div>
+              <div id="ob-bio-nota" style="font-size:.76rem;color:var(--label4);margin-top:6px"></div>
               <p style="font-size:.74rem;color:var(--label4);margin-top:6px">Formula di Hadlock (1985) su DBP+CC+CA+LF. Il percentile del peso è stimato sulle curve INTERGROWTH-21st (EFW, Stirnemann 2017): valore <strong>orientativo</strong>, verificare con il <a href="https://fetalmedicinebarcelona.org/calc/" target="_blank" style="color:var(--primary)">calcolatore ufficiale ↗</a>.</p>
-              <button class="btn btn-primary" style="width:100%;justify-content:center;margin-top:14px" onclick="apriCurveCrescitaOb()">📈 Vedi Curve di Crescita + peso fetale (stampabili)</button>
+              <button type="button" class="btn btn-primary" style="width:100%;justify-content:center;margin-top:14px" onclick="apriCurveCrescitaOb()">📈 Vedi Curve di Crescita + peso fetale (stampabili)</button>
             </div>
 
             <div class="section-card">
@@ -3661,8 +3661,18 @@ body.dark-mode{--purple:#a78bfa;--teal:#38bdf8;}
               </div>
               <p style="font-size:.76rem;color:var(--label4);margin-bottom:12px">Il percentile usa l'<strong>epoca gestazionale</strong> indicata nella biometria qui sopra. CPR e media delle arterie uterine sono calcolati in automatico.</p>
               <div class="field-row r2" style="margin-bottom:10px">
-                <div class="form-group"><label class="form-label">Arteria Ombelicale (AO) — PI</label><input type="number" step="0.01" id="ob-doppler-ua-pi" placeholder="es. 0.95" oninput="aggiornaDopplerOb()"><div class="perc-badge" id="ob-perc-ua-pi"></div></div>
-                <div class="form-group"><label class="form-label">Arteria Cerebrale Media (ACM) — PI</label><input type="number" step="0.01" id="ob-doppler-mca-pi" placeholder="es. 1.60" oninput="aggiornaDopplerOb()"><div class="perc-badge" id="ob-perc-mca-pi"></div></div>
+                <div class="form-group"><label class="form-label">Arteria Ombelicale (AO) — PI</label><input type="number" step="0.01" id="ob-doppler-ua-pi" placeholder="es. 0.95" oninput="aggiornaBioDop('ob')"><div class="perc-badge" id="ob-perc-ua-pi"></div></div>
+                <div class="form-group"><label class="form-label">Arteria Ombelicale (AO) — Flusso diastolico</label><select id="ob-doppler-ua-flusso">
+                  <option value="">-- Seleziona --</option>
+                  <option value="presente">Presente (normale)</option>
+                  <option value="ridotto">Ridotto</option>
+                  <option value="assente">Assente (AEDF)</option>
+                  <option value="invertito">Invertito (REDF)</option>
+                </select></div>
+              </div>
+              <div class="field-row r2" style="margin-bottom:10px">
+                <div class="form-group"><label class="form-label">Arteria Cerebrale Media (ACM) — PI</label><input type="number" step="0.01" id="ob-doppler-mca-pi" placeholder="es. 1.60" oninput="aggiornaBioDop('ob')"><div class="perc-badge" id="ob-perc-mca-pi"></div></div>
+                <div class="form-group"><label class="form-label">Arteria Cerebrale Media (ACM) — Velocità massima (cm/s)</label><input type="number" step="0.1" id="ob-doppler-mca-vmax" placeholder="es. 38.5"></div>
               </div>
               <div class="form-group" style="margin-bottom:10px">
                 <label class="form-label">CPR — Rapporto cerebro-placentare (ACM-PI / AO-PI) — automatico</label>
@@ -3670,13 +3680,17 @@ body.dark-mode{--purple:#a78bfa;--teal:#38bdf8;}
                 <div class="perc-badge" id="ob-perc-cpr"></div>
               </div>
               <div class="field-row r2" style="margin-bottom:10px">
-                <div class="form-group"><label class="form-label">Arteria Uterina (AU) destra — PI</label><input type="number" step="0.01" id="ob-doppler-uta-dx" placeholder="es. 0.90" oninput="aggiornaDopplerOb()"></div>
-                <div class="form-group"><label class="form-label">Arteria Uterina (AU) sinistra — PI</label><input type="number" step="0.01" id="ob-doppler-uta-sx" placeholder="es. 0.85" oninput="aggiornaDopplerOb()"></div>
+                <div class="form-group"><label class="form-label">Arteria Uterina (AU) destra — PI</label><input type="number" step="0.01" id="ob-doppler-uta-dx" placeholder="es. 0.90" oninput="aggiornaBioDop('ob')"></div>
+                <div class="form-group"><label class="form-label">Arteria Uterina (AU) sinistra — PI</label><input type="number" step="0.01" id="ob-doppler-uta-sx" placeholder="es. 0.85" oninput="aggiornaBioDop('ob')"></div>
               </div>
               <div class="form-group" style="margin-bottom:10px">
                 <label class="form-label">AU — media dei due PI — automatico</label>
                 <input id="ob-doppler-uta-media" readonly style="background:var(--surface2);font-weight:700">
                 <div class="perc-badge" id="ob-perc-uta-media"></div>
+              </div>
+              <div class="form-group" style="margin-bottom:10px">
+                <label class="form-label">Dotto Venoso (DV) — PI</label>
+                <input type="number" step="0.01" id="ob-doppler-dv-pi" placeholder="es. 0.55">
               </div>
               <div class="form-group"><label class="form-label">Note Doppler</label><textarea id="ob-doppler-note" rows="2" placeholder="flusso diastolico AO, notch protodiastolico AU, onda 'a' del dotto venoso..."></textarea></div>
             </div>
@@ -3866,27 +3880,69 @@ body.dark-mode{--purple:#a78bfa;--teal:#38bdf8;}
           <!-- ════════ ECO PANEL 1: BIOMETRIA FETALE ════════ -->
           <div id="ec-1" class="edit-panel">
             <div class="section-card">
-              <h4 data-icon="📏">Età Gestazionale</h4>
-              <div class="form-group"><input id="ec-settimane" placeholder="es. 20+5 settimane" oninput="aggiornaPercentiliEco()"></div>
-            </div>
-            <div class="section-card">
               <h4 data-icon="👶">Biometria Fetale (percentili Paladini 2005, popolazione italiana)</h4>
-              <div class="field-row r3">
-                <div class="form-group"><label class="form-label">CRL (mm)</label><input id="ec-crl" placeholder="es. 65"></div>
-                <div class="form-group"><label class="form-label">BPD (mm) <button type="button" class="tab-rif-btn" onclick="apriTabellaBiometria('bpd')" title="Tabella di riferimento (Paladini 2005)">🔍</button></label><input id="ec-bpd" placeholder="es. 48" oninput="calcEFW();aggiornaPercentiliEco()"><div class="perc-badge" id="ec-perc-bpd"></div></div>
-                <div class="form-group"><label class="form-label">CC (mm) <button type="button" class="tab-rif-btn" onclick="apriTabellaBiometria('hc')" title="Tabella di riferimento (Paladini 2005)">🔍</button></label><input id="ec-hc" placeholder="es. 180" oninput="calcEFW();aggiornaPercentiliEco()"><div class="perc-badge" id="ec-perc-hc"></div></div>
+              <p style="font-size:.8rem;color:var(--label4);margin-bottom:12px">Inserisci epoca e misure: il percentile dei singoli parametri viene calcolato in automatico (🔍 apre la tabella di riferimento). Il peso fetale è calcolato con la formula di Hadlock.</p>
+              <div class="field-row r2" style="margin-bottom:10px">
+                <div class="form-group"><label class="form-label">Epoca gestazionale (es. 24+3)</label><input id="ec-settimane" placeholder="es. 24+3" oninput="aggiornaBioDop('eco')"></div>
+                <div class="form-group"><label class="form-label">CRL (mm)</label><input id="ec-crl" inputmode="decimal" placeholder="es. 65"></div>
               </div>
-              <div class="field-row r3" style="margin-top:12px">
-                <div class="form-group"><label class="form-label">FL (mm) <button type="button" class="tab-rif-btn" onclick="apriTabellaBiometria('fl')" title="Tabella di riferimento (Paladini 2005)">🔍</button></label><input id="ec-fl" placeholder="es. 32" oninput="calcEFW();aggiornaPercentiliEco()"><div class="perc-badge" id="ec-perc-fl"></div></div>
-                <div class="form-group"><label class="form-label">AC (mm) <button type="button" class="tab-rif-btn" onclick="apriTabellaBiometria('ac')" title="Tabella di riferimento (Paladini 2005)">🔍</button></label><input id="ec-ac" placeholder="es. 160" oninput="calcEFW();aggiornaPercentiliEco()"><div class="perc-badge" id="ec-perc-ac"></div></div>
+              <div class="field-row r2" style="margin-bottom:10px">
+                <div class="form-group"><label class="form-label">DBP (mm) <button type="button" class="tab-rif-btn" onclick="apriTabellaBiometria('bpd')" title="Tabella di riferimento (Paladini 2005)">🔍</button></label><input id="ec-bpd" inputmode="decimal" placeholder="es. 61" oninput="aggiornaBioDop('eco')"><div class="perc-badge" id="ec-perc-bpd"></div></div>
+                <div class="form-group"><label class="form-label">CC (mm) <button type="button" class="tab-rif-btn" onclick="apriTabellaBiometria('hc')" title="Tabella di riferimento (Paladini 2005)">🔍</button></label><input id="ec-hc" inputmode="decimal" placeholder="es. 219" oninput="aggiornaBioDop('eco')"><div class="perc-badge" id="ec-perc-hc"></div></div>
               </div>
-              <div class="form-group" id="ec-efw-box" style="margin-top:12px;display:none">
-                <label class="form-label">Peso Fetale Stimato (EFW, formula di Hadlock) — calcolato automaticamente</label>
-                <input id="ec-efw" readonly style="background:var(--surface2);font-weight:700">
-                <div id="ec-efw-nota" style="font-size:.76rem;color:var(--label4);margin-top:4px"></div>
-                <div class="perc-badge" id="ec-perc-peso"></div>
+              <div class="field-row r2" style="margin-bottom:10px">
+                <div class="form-group"><label class="form-label">CA (mm) <button type="button" class="tab-rif-btn" onclick="apriTabellaBiometria('ac')" title="Tabella di riferimento (Paladini 2005)">🔍</button></label><input id="ec-ac" inputmode="decimal" placeholder="es. 191" oninput="aggiornaBioDop('eco')"><div class="perc-badge" id="ec-perc-ac"></div></div>
+                <div class="form-group"><label class="form-label">LF (mm) <button type="button" class="tab-rif-btn" onclick="apriTabellaBiometria('fl')" title="Tabella di riferimento (Paladini 2005)">🔍</button></label><input id="ec-fl" inputmode="decimal" placeholder="es. 42" oninput="aggiornaBioDop('eco')"><div class="perc-badge" id="ec-perc-fl"></div></div>
               </div>
+              <div class="field-row r2">
+                <div class="form-group"><label class="form-label">Peso fetale stimato (g) — calcolato automaticamente</label><input id="ec-efw" readonly style="background:var(--surface2);font-weight:700" placeholder="compilare CC, CA, LF (DBP consigliato)"><div class="perc-badge" id="ec-perc-peso"></div></div>
+                <div class="form-group"><label class="form-label">Percentile peso (manuale, opzionale)</label><input id="ec-efw-perc" placeholder="es. 50°"></div>
+              </div>
+              <div id="ec-efw-nota" style="font-size:.76rem;color:var(--label4);margin-top:6px"></div>
+              <p style="font-size:.74rem;color:var(--label4);margin-top:6px">Formula di Hadlock (1985) su DBP+CC+CA+LF. Il percentile del peso è stimato sulle curve INTERGROWTH-21st (EFW, Stirnemann 2017): valore <strong>orientativo</strong>, verificare con il <a href="https://fetalmedicinebarcelona.org/calc/" target="_blank" style="color:var(--primary)">calcolatore ufficiale ↗</a>.</p>
               <button type="button" class="btn btn-primary" style="width:100%;justify-content:center;margin-top:14px" onclick="apriCurveCrescitaEco()">📈 Vedi Curve di Crescita + peso fetale (stampabili)</button>
+            </div>
+
+            <div class="section-card">
+              <h4 data-icon="〜">Velocimetria Doppler (percentili orientativi)</h4>
+              <div style="background:var(--primary-dim);border-radius:10px;padding:10px 14px;margin-bottom:12px;font-size:.8rem;display:flex;align-items:center;gap:8px;flex-wrap:wrap">
+                <span>🔗 Percentili e cut-off orientativi. Classificazione ufficiale:</span>
+                <a href="https://fetalmedicinebarcelona.org/calc/" target="_blank" style="color:var(--primary);font-weight:600;text-decoration:underline">fetalmedicinebarcelona.org/calc ↗</a>
+              </div>
+              <p style="font-size:.76rem;color:var(--label4);margin-bottom:12px">Il percentile usa l'<strong>epoca gestazionale</strong> indicata nella biometria qui sopra. CPR e media delle arterie uterine sono calcolati in automatico.</p>
+              <div class="field-row r2" style="margin-bottom:10px">
+                <div class="form-group"><label class="form-label">Arteria Ombelicale (AO) — PI</label><input type="number" step="0.01" id="ec-doppler-ua-pi" placeholder="es. 0.95" oninput="aggiornaBioDop('eco')"><div class="perc-badge" id="ec-perc-ua-pi"></div></div>
+                <div class="form-group"><label class="form-label">Arteria Ombelicale (AO) — Flusso diastolico</label><select id="ec-doppler-ua-flusso">
+                  <option value="">-- Seleziona --</option>
+                  <option value="presente">Presente (normale)</option>
+                  <option value="ridotto">Ridotto</option>
+                  <option value="assente">Assente (AEDF)</option>
+                  <option value="invertito">Invertito (REDF)</option>
+                </select></div>
+              </div>
+              <div class="field-row r2" style="margin-bottom:10px">
+                <div class="form-group"><label class="form-label">Arteria Cerebrale Media (ACM) — PI</label><input type="number" step="0.01" id="ec-doppler-mca-pi" placeholder="es. 1.60" oninput="aggiornaBioDop('eco')"><div class="perc-badge" id="ec-perc-mca-pi"></div></div>
+                <div class="form-group"><label class="form-label">Arteria Cerebrale Media (ACM) — Velocità massima (cm/s)</label><input type="number" step="0.1" id="ec-doppler-mca-vmax" placeholder="es. 38.5"></div>
+              </div>
+              <div class="form-group" style="margin-bottom:10px">
+                <label class="form-label">CPR — Rapporto cerebro-placentare (ACM-PI / AO-PI) — automatico</label>
+                <input id="ec-doppler-cpr" readonly style="background:var(--surface2);font-weight:700">
+                <div class="perc-badge" id="ec-perc-cpr"></div>
+              </div>
+              <div class="field-row r2" style="margin-bottom:10px">
+                <div class="form-group"><label class="form-label">Arteria Uterina (AU) destra — PI</label><input type="number" step="0.01" id="ec-doppler-utdx-pi" placeholder="es. 0.90" oninput="aggiornaBioDop('eco')"></div>
+                <div class="form-group"><label class="form-label">Arteria Uterina (AU) sinistra — PI</label><input type="number" step="0.01" id="ec-doppler-utsx-pi" placeholder="es. 0.85" oninput="aggiornaBioDop('eco')"></div>
+              </div>
+              <div class="form-group" style="margin-bottom:10px">
+                <label class="form-label">AU — media dei due PI — automatico</label>
+                <input id="ec-doppler-uta-media" readonly style="background:var(--surface2);font-weight:700">
+                <div class="perc-badge" id="ec-perc-uta-media"></div>
+              </div>
+              <div class="form-group" style="margin-bottom:10px">
+                <label class="form-label">Dotto Venoso (DV) — PI</label>
+                <input type="number" step="0.01" id="ec-doppler-dv-pi" placeholder="es. 0.55">
+              </div>
+              <div class="form-group"><label class="form-label">Note Doppler</label><textarea id="ec-doppler-note" rows="2" placeholder="flusso diastolico AO, notch protodiastolico AU, onda 'a' del dotto venoso..."></textarea></div>
             </div>
           </div>
 
@@ -3933,50 +3989,6 @@ body.dark-mode{--purple:#a78bfa;--teal:#38bdf8;}
                 <input type="checkbox" id="ec-informativa-chk" checked style="width:18px;height:18px;margin-top:2px;flex-shrink:0">
                 <span class="informativa-testo-eco" style="font-size:0.82rem;line-height:1.55;color:var(--label3)"></span>
               </label>
-            </div>
-          </div>
-
-          <!-- ════════ ECO PANEL: DOPPLER ════════ -->
-          <div id="ec-doppler" class="edit-panel">
-            <div class="section-card">
-              <h4 data-icon="〜">Flussimetria Doppler (se eseguita)</h4>
-              <div style="background:var(--primary-dim);border-radius:10px;padding:12px 16px;margin-bottom:16px;font-size:.82rem;display:flex;align-items:center;gap:10px;flex-wrap:wrap">
-                <span>🔗 Per la classificazione precisa in percentili secondo le curve di riferimento ufficiali:</span>
-                <a href="https://fetalmedicinebarcelona.org/calc/" target="_blank" style="color:var(--primary);font-weight:600;text-decoration:underline">fetalmedicinebarcelona.org/calc ↗</a>
-              </div>
-
-              <div class="field-row r2" style="margin-bottom:12px">
-                <div class="form-group"><label class="form-label">Arteria Ombelicale — PI</label><input type="number" step="0.01" id="ec-doppler-ua-pi" placeholder="es. 0.95" oninput="calcCPR()"></div>
-                <div class="form-group"><label class="form-label">Arteria Ombelicale — Flusso Diastolico</label><select id="ec-doppler-ua-flusso">
-                  <option value="">-- Seleziona --</option>
-                  <option value="presente">Presente (normale)</option>
-                  <option value="ridotto">Ridotto</option>
-                  <option value="assente">Assente (AEDF)</option>
-                  <option value="invertito">Invertito (REDF)</option>
-                </select></div>
-              </div>
-
-              <div class="field-row r2" style="margin-bottom:12px">
-                <div class="form-group"><label class="form-label">Arteria Cerebrale Media (MCA) — PI</label><input type="number" step="0.01" id="ec-doppler-mca-pi" placeholder="es. 1.60" oninput="calcCPR()"></div>
-                <div class="form-group"><label class="form-label">MCA — Velocità Massima (cm/s)</label><input type="number" step="0.1" id="ec-doppler-mca-vmax" placeholder="es. 38.5"></div>
-              </div>
-
-              <div class="form-group" id="ec-doppler-cpr-box" style="margin-bottom:12px;display:none">
-                <label class="form-label">Cerebroplacental Ratio (CPR = MCA-PI / UA-PI) — calcolato automaticamente</label>
-                <input id="ec-doppler-cpr" readonly style="background:var(--surface2);font-weight:700">
-              </div>
-
-              <div class="field-row r2" style="margin-bottom:12px">
-                <div class="form-group"><label class="form-label">Arteria Uterina Sinistra — PI</label><input type="number" step="0.01" id="ec-doppler-utsx-pi" placeholder="es. 0.85"></div>
-                <div class="form-group"><label class="form-label">Arteria Uterina Destra — PI</label><input type="number" step="0.01" id="ec-doppler-utdx-pi" placeholder="es. 0.90"></div>
-              </div>
-
-              <div class="form-group" style="margin-bottom:12px">
-                <label class="form-label">Dotto Venoso — PI</label>
-                <input type="number" step="0.01" id="ec-doppler-dv-pi" placeholder="es. 0.55">
-              </div>
-
-              <div class="form-group"><label class="form-label">Note Doppler</label><textarea id="ec-doppler-note" rows="2" placeholder="osservazioni aggiuntive, notch, onda 'a' del dotto venoso..."></textarea></div>
             </div>
           </div>
 
@@ -5422,9 +5434,9 @@ const OB_FIELDS=[
   // Consenso/i informato/i selezionato/i e firmato/i per questa visita (JSON: {titoli:[...],testoCombinato,nome,data,firma})
   'consenso-visita',
   // Biometria
-  'bio-epoca','bio-bpd','bio-hc','bio-ac','bio-fl','bio-peso','bio-peso-perc',
+  'bio-epoca','bio-crl','bio-bpd','bio-hc','bio-ac','bio-fl','bio-peso','bio-peso-perc',
   // Velocimetria Doppler (visita ostetrica)
-  'doppler-ua-pi','doppler-mca-pi','doppler-cpr','doppler-uta-dx','doppler-uta-sx','doppler-uta-media','doppler-note',
+  'doppler-ua-pi','doppler-ua-flusso','doppler-mca-pi','doppler-mca-vmax','doppler-cpr','doppler-uta-dx','doppler-uta-sx','doppler-uta-media','doppler-dv-pi','doppler-note',
   // Note, counselling, prescrizioni, conclusioni
   'note-eco','counselling-txt','prescrizioni-txt','terapia','diagnosi','prossimo'];
 function getObData(){
@@ -5655,69 +5667,12 @@ function calcBMIPregravidico(){
 // richiederebbe un modello statistico separato non riprodotto qui per accuratezza
 // clinica). La valutazione qui sotto è solo un confronto orientativo con la mediana
 // della circonferenza addominale per la stessa epoca, NON un percentile di peso vero.
-function calcEFW(){
-  const bpd=parseFloat(document.getElementById('ec-bpd')?.value)/10; // mm → cm
-  const hc=parseFloat(document.getElementById('ec-hc')?.value)/10;
-  const ac=parseFloat(document.getElementById('ec-ac')?.value)/10;
-  const fl=parseFloat(document.getElementById('ec-fl')?.value)/10;
-  const box=document.getElementById('ec-efw-box');
-  const out=document.getElementById('ec-efw');
-  const nota=document.getElementById('ec-efw-nota');
-  // Servono almeno HC, AC e FL (BPD opzionale ma migliora la stima se presente)
-  if(!hc||!ac||!fl||hc<=0||ac<=0||fl<=0){ if(box) box.style.display='none'; return; }
-
-  const log10peso=1.3596 - 0.00386*ac*fl + 0.0064*hc + 0.00061*bpd*ac + 0.0424*ac + 0.174*fl;
-  const peso=Math.round(Math.pow(10,log10peso));
-  if(out) out.value=`${peso} g`;
-
-  // Confronto orientativo (non un percentile) con la mediana INTERGROWTH dell'AC
-  // per la stessa epoca, se le settimane sono indicate nel referto.
-  if(nota){
-    const settimane=parseSettimaneEsatte(document.getElementById('ec-settimane')?.value);
-    let testoNota='';
-    if(settimane && settimane>=17 && settimane<41){
-      const acMedianaMm=intergrowthValoreInterpolato(INTERGROWTH_AC,settimane,4); // indice 4 = 50° percentile
-      if(acMedianaMm){
-        const diff=((ac*10-acMedianaMm)/acMedianaMm*100).toFixed(0);
-        if(Math.abs(diff)<=10) testoNota='ℹ️ Circonferenza addominale in linea con la mediana attesa per questa epoca.';
-        else if(diff>10) testoNota=`ℹ️ Circonferenza addominale superiore di circa il ${diff}% rispetto alla mediana attesa per questa epoca.`;
-        else testoNota=`ℹ️ Circonferenza addominale inferiore di circa il ${Math.abs(diff)}% rispetto alla mediana attesa per questa epoca.`;
-      }
-    } else {
-      testoNota='💡 Inserisci le settimane di gestazione per un confronto orientativo con la crescita media attesa.';
-    }
-    nota.innerHTML=`${testoNota} Per il percentile preciso del peso stimato: <a href="https://fetalmedicinebarcelona.org/calc/" target="_blank" style="color:var(--primary);text-decoration:underline">calcolatore ufficiale ↗</a>`;
-  }
-  if(box) box.style.display='block';
-  if(typeof aggiornaPercentiliEco==='function') aggiornaPercentiliEco();
-}
+function calcEFW(){ aggiornaBioDop('eco'); }
 
 // Come calcEFW() ma per la Biometria Fetale della VISITA OSTETRICA (campi ob-bio-*).
-function calcEFWOb(){
-  const bpd=parseFloat(document.getElementById('ob-bio-bpd')?.value)/10; // mm → cm
-  const hc=parseFloat(document.getElementById('ob-bio-hc')?.value)/10;
-  const ac=parseFloat(document.getElementById('ob-bio-ac')?.value)/10;
-  const fl=parseFloat(document.getElementById('ob-bio-fl')?.value)/10;
-  const out=document.getElementById('ob-bio-peso');
-  if(!out)return;
-  // Servono almeno HC, AC e FL (BPD opzionale ma migliora la stima se presente).
-  // Se mancano, NON svuota il campo: visite vecchie possono avere un peso inserito
-  // manualmente senza biometria completa e non va perso al riapertura/salvataggio.
-  if(!hc||!ac||!fl||hc<=0||ac<=0||fl<=0){ return; }
-  const log10peso=1.3596 - 0.00386*ac*fl + 0.0064*hc + 0.00061*bpd*ac + 0.0424*ac + 0.174*fl;
-  out.value=Math.round(Math.pow(10,log10peso));
-}
+function calcEFWOb(){ aggiornaBioDop('ob'); }
 
-function calcCPR(){
-  const ua=parseFloat(document.getElementById('ec-doppler-ua-pi')?.value);
-  const mca=parseFloat(document.getElementById('ec-doppler-mca-pi')?.value);
-  const box=document.getElementById('ec-doppler-cpr-box');
-  const out=document.getElementById('ec-doppler-cpr');
-  if(!ua||!mca||ua<=0){ if(box) box.style.display='none'; return; }
-  const cpr=(mca/ua).toFixed(2);
-  if(out) out.value=cpr;
-  if(box) box.style.display='block';
-}
+function calcCPR(){ aggiornaBioDop('eco'); }
 
 // Finestra con la tabella dei centili Paladini 2005 del parametro scelto,
 // evidenziando la riga dell'epoca indicata nella visita.
@@ -5743,48 +5698,7 @@ function apriTabellaBiometria(key){
   document.body.appendChild(ov);
   const sel=ov.querySelector('tr.sel'); if(sel) sel.scrollIntoView({block:'center'});
 }
-function aggiornaPercentili(){
-  const epoca=parseSettimaneEsatte(document.getElementById('ob-bio-epoca')?.value);
-  const params=[
-    {id:'bpd',dataset:INTERGROWTH_BPD},{id:'hc',dataset:INTERGROWTH_HC},
-    {id:'ac',dataset:INTERGROWTH_AC},{id:'fl',dataset:INTERGROWTH_FL}
-  ];
-  params.forEach(p=>{
-    const val=parseFloat(document.getElementById('ob-bio-'+p.id)?.value);
-    const badge=document.getElementById('ob-perc-'+p.id);
-    if(!badge)return;
-    if(isNaN(val)||epoca===null){ badge.textContent=''; badge.className='perc-badge'; return; }
-    const perc=intergrowthPercentile(p.dataset,epoca,val);
-    if(!perc){ badge.textContent=''; return; }
-    badge.textContent='percentile '+perc;
-    // Colore: verde se 10-90, ambra se 3-10 o 90-97, rosso se fuori
-    const n=parseInt(perc);
-    let cls='perc-badge';
-    if(perc.includes('<')||perc.includes('>')) cls+=' perc-fuori';
-    else if(n<10||n>90) cls+=' perc-attenzione';
-    else cls+=' perc-ok';
-    badge.className=cls;
-  });
-
-  // ── Peso fetale stimato — percentile INTERGROWTH-21st (EFW, Stirnemann 2017) ──
-  const pesoBadge=document.getElementById('ob-perc-peso');
-  if(pesoBadge){
-    const peso=parseFloat(document.getElementById('ob-bio-peso')?.value);
-    const pp=(!isNaN(peso)&&epoca!==null)?efwPercentile(epoca,peso):null;
-    if(!pp){ pesoBadge.textContent=''; pesoBadge.className='perc-badge'; }
-    else{
-      pesoBadge.textContent='≈ percentile '+pp+' (orientativo)';
-      const n=parseInt(pp); let cls='perc-badge';
-      if(pp.includes('<')||pp.includes('>')) cls+=' perc-fuori';
-      else if(n<10||n>90) cls+=' perc-attenzione';
-      else cls+=' perc-ok';
-      pesoBadge.className=cls;
-    }
-  }
-
-  // ── Velocimetria Doppler ──
-  aggiornaDopplerOb();
-}
+function aggiornaPercentili(){ aggiornaBioDop('ob'); }
 
 // ═══════════════════════════════════════════════════
 //  PESO FETALE STIMATO — percentile INTERGROWTH-21st
@@ -5881,36 +5795,64 @@ function dopplerValuta(tab, ga, valore, verso){
   else perc=Math.round(50+(valore-p50)/((p95-p50)||1)*45)+'°';
   return { perc, patologico, esito: patologico?'patologico':'normale' };
 }
-function aggiornaDopplerOb(){
-  const ga=parseSettimaneEsatte(document.getElementById('ob-bio-epoca')?.value);
-  const num=id=>{ const x=parseFloat(document.getElementById(id)?.value); return isNaN(x)?null:x; };
-  const uaPi=num('ob-doppler-ua-pi');
-  const mcaPi=num('ob-doppler-mca-pi');
-  const utaDx=num('ob-doppler-uta-dx');
-  const utaSx=num('ob-doppler-uta-sx');
-  // CPR automatico = ACM-PI / AO-PI
-  let cpr=null;
-  if(uaPi!==null && mcaPi!==null && uaPi>0) cpr=+(mcaPi/uaPi).toFixed(2);
-  const cprOut=document.getElementById('ob-doppler-cpr');
-  if(cprOut) cprOut.value=cpr!==null?cpr:'';
-  // Media dei due PI delle arterie uterine
-  let utaMedia=null;
-  if(utaDx!==null && utaSx!==null) utaMedia=+((utaDx+utaSx)/2).toFixed(2);
-  else if(utaDx!==null) utaMedia=utaDx;
-  else if(utaSx!==null) utaMedia=utaSx;
-  const utaMediaOut=document.getElementById('ob-doppler-uta-media');
-  if(utaMediaOut) utaMediaOut.value=utaMedia!==null?utaMedia:'';
-  const setBadge=(id,res)=>{
-    const b=document.getElementById(id);
-    if(!b)return;
-    if(!res){ b.textContent=''; b.className='perc-badge'; return; }
-    b.textContent=res.perc+' · '+res.esito;
-    b.className='perc-badge '+(res.patologico?'perc-fuori':'perc-ok');
-  };
-  setBadge('ob-perc-ua-pi',  (ga!==null&&uaPi!==null)  ? dopplerValuta(DOPPLER_UA_PI,ga,uaPi,'alto')      : null);
-  setBadge('ob-perc-mca-pi', (ga!==null&&mcaPi!==null) ? dopplerValuta(DOPPLER_MCA_PI,ga,mcaPi,'basso')   : null);
-  setBadge('ob-perc-cpr',    (ga!==null&&cpr!==null)   ? dopplerValuta(DOPPLER_CPR,ga,cpr,'basso')        : null);
-  setBadge('ob-perc-uta-media',(ga!==null&&utaMedia!==null)?dopplerValuta(DOPPLER_UTA_PI,ga,utaMedia,'alto'):null);
+function aggiornaDopplerOb(){ aggiornaBioDop('ob'); }
+
+
+// ═══ Biometria fetale + Velocimetria Doppler: UNA sola logica per visita
+// ostetrica ed ecografia ostetrica (1.9.3, richiesta dott.ssa Guidi: le due
+// sezioni devono essere identiche). Cambiano solo gli id dei campi salvati.
+const BD_IDS={"ob": {"ep": "ob-bio-epoca", "crl": "ob-bio-crl", "bpd": "ob-bio-bpd", "hc": "ob-bio-hc", "ac": "ob-bio-ac", "fl": "ob-bio-fl", "peso": "ob-bio-peso", "pesoPerc": "ob-bio-peso-perc", "nota": "ob-bio-nota", "ua": "ob-doppler-ua-pi", "uaFl": "ob-doppler-ua-flusso", "mca": "ob-doppler-mca-pi", "mcaV": "ob-doppler-mca-vmax", "cpr": "ob-doppler-cpr", "utDx": "ob-doppler-uta-dx", "utSx": "ob-doppler-uta-sx", "utM": "ob-doppler-uta-media", "dv": "ob-doppler-dv-pi", "note": "ob-doppler-note", "bp": "ob-perc-"}, "eco": {"ep": "ec-settimane", "crl": "ec-crl", "bpd": "ec-bpd", "hc": "ec-hc", "ac": "ec-ac", "fl": "ec-fl", "peso": "ec-efw", "pesoPerc": "ec-efw-perc", "nota": "ec-efw-nota", "ua": "ec-doppler-ua-pi", "uaFl": "ec-doppler-ua-flusso", "mca": "ec-doppler-mca-pi", "mcaV": "ec-doppler-mca-vmax", "cpr": "ec-doppler-cpr", "utDx": "ec-doppler-utdx-pi", "utSx": "ec-doppler-utsx-pi", "utM": "ec-doppler-uta-media", "dv": "ec-doppler-dv-pi", "note": "ec-doppler-note", "bp": "ec-perc-"}};
+function _bdBadge(b,txt,cls){ if(!b)return; b.textContent=txt||''; b.className='perc-badge'+(txt&&cls?' '+cls:''); }
+function _bdCls(p){ const n=parseInt(p); return (p.includes('<')||p.includes('>'))?'perc-fuori':((n<10||n>90)?'perc-attenzione':'perc-ok'); }
+function aggiornaBioDop(m){
+  const d=BD_IDS[m]; if(!d) return;
+  const el=k=>document.getElementById(d[k]);
+  const num=k=>{ const x=parseFloat(String(el(k)?.value||'').replace(',','.')); return isNaN(x)?null:x; };
+  const epoca=parseSettimaneEsatte(el('ep')?.value);
+  // Peso fetale stimato (Hadlock 1985). Se mancano CC/CA/LF il campo non viene
+  // svuotato: visite vecchie possono avere un peso senza biometria completa.
+  const bpd=num('bpd'),hc=num('hc'),ac=num('ac'),fl=num('fl');
+  if(hc&&ac&&fl&&hc>0&&ac>0&&fl>0){
+    const B=(bpd||0)/10,H=hc/10,A=ac/10,F=fl/10;
+    const peso=Math.round(Math.pow(10,1.3596-0.00386*A*F+0.0064*H+0.00061*B*A+0.0424*A+0.174*F));
+    if(el('peso')) el('peso').value=m==='eco'?peso+' g':peso;
+  }
+  // Percentili DBP/CC/CA/LF (Paladini 2005)
+  [['bpd',INTERGROWTH_BPD],['hc',INTERGROWTH_HC],['ac',INTERGROWTH_AC],['fl',INTERGROWTH_FL]].forEach(([k,ds])=>{
+    const b=document.getElementById(d.bp+k), v=num(k);
+    const p=(v!==null&&epoca!==null)?intergrowthPercentile(ds,epoca,v):null;
+    _bdBadge(b,p?'percentile '+p:'',p?_bdCls(p):'');
+  });
+  // Percentile orientativo del peso (INTERGROWTH-21st EFW)
+  const pesoV=parseFloat(String(el('peso')?.value||'').replace(/[^\d.]/g,''));
+  const pp=(!isNaN(pesoV)&&epoca!==null&&typeof efwPercentile==='function')?efwPercentile(epoca,pesoV):null;
+  _bdBadge(document.getElementById(d.bp+'peso'),pp?'≈ percentile '+pp+' (orientativo)':'',pp?_bdCls(pp):'');
+  // Confronto orientativo della CA con la mediana per l'epoca
+  const nota=el('nota');
+  if(nota){
+    let t='';
+    if(ac&&epoca!==null&&epoca>=17&&epoca<41){
+      const med=intergrowthValoreInterpolato(INTERGROWTH_AC,epoca,4);
+      if(med){ const diff=Math.round((ac-med)/med*100);
+        t=Math.abs(diff)<=10?'ℹ️ Circonferenza addominale in linea con la mediana attesa per questa epoca.'
+          :(diff>10?`ℹ️ Circonferenza addominale superiore di circa il ${diff}% rispetto alla mediana attesa per questa epoca.`
+                   :`ℹ️ Circonferenza addominale inferiore di circa il ${Math.abs(diff)}% rispetto alla mediana attesa per questa epoca.`); }
+    }
+    nota.textContent=t;
+  }
+  // Doppler: CPR e media AU automatici + percentili orientativi
+  const ua=num('ua'),mca=num('mca'),dx=num('utDx'),sx=num('utSx');
+  const cpr=(ua!==null&&mca!==null&&ua>0)?+(mca/ua).toFixed(2):null;
+  if(el('cpr')) el('cpr').value=cpr!==null?cpr:'';
+  const utM=(dx!==null&&sx!==null)?+((dx+sx)/2).toFixed(2):(dx!==null?dx:sx);
+  if(el('utM')) el('utM').value=utM!==null&&utM!==undefined?utM:'';
+  const set=(k,res)=>{ const b=document.getElementById(d.bp+k); if(!b)return;
+    if(!res){ _bdBadge(b,''); return; } b.textContent=res.perc+' · '+res.esito; b.className='perc-badge '+(res.patologico?'perc-fuori':'perc-ok'); };
+  const g=epoca;
+  set('ua-pi',(g!==null&&ua!==null)?dopplerValuta(DOPPLER_UA_PI,g,ua,'alto'):null);
+  set('mca-pi',(g!==null&&mca!==null)?dopplerValuta(DOPPLER_MCA_PI,g,mca,'basso'):null);
+  set('cpr',(g!==null&&cpr!==null)?dopplerValuta(DOPPLER_CPR,g,cpr,'basso'):null);
+  set('uta-media',(g!==null&&utM!==null&&utM!==undefined)?dopplerValuta(DOPPLER_UTA_PI,g,utM,'alto'):null);
 }
 
 // Apre le curve di crescita per i dati biometrici inseriti nella visita ostetrica
@@ -5929,7 +5871,7 @@ function apriCurveCrescitaOb(){
 }
 
 // ── ECOGRAFIA OSTETRICA ──
-const ECO_FIELDS=['settimane','crl','bpd','hc','fl','ac','efw','diagnosi','terapia','prossimo',
+const ECO_FIELDS=['settimane','crl','bpd','hc','fl','ac','efw','efw-perc','diagnosi','terapia','prossimo',
   // Tipo esame & datazione
   'tipo-esame','indicazione','num-feti',
   'um','epp','epoca-um','epoca-eco',
@@ -5945,7 +5887,7 @@ const ECO_FIELDS=['settimane','crl','bpd','hc','fl','ac','efw','diagnosi','terap
   'note-eco',
   // Doppler (PI = pulsatility index secondo Fetal Medicine Foundation / fetalmedicinebarcelona.org)
   'doppler-ua-pi','doppler-ua-flusso','doppler-mca-pi','doppler-mca-vmax','doppler-cpr',
-  'doppler-utsx-pi','doppler-utdx-pi','doppler-dv-pi','doppler-note'];
+  'doppler-utsx-pi','doppler-utdx-pi','doppler-uta-media','doppler-dv-pi','doppler-note'];
 function getEcoData(){
   const d={};
   ECO_FIELDS.forEach(f=>{
@@ -5979,41 +5921,7 @@ function calcDatazioneEco(){
 }
 
 // Percentili INTERGROWTH-21st per la biometria della scheda ecografia (usa ec-settimane).
-function aggiornaPercentiliEco(){
-  const epoca=parseSettimaneEsatte(document.getElementById('ec-settimane')?.value);
-  [
-    {id:'bpd',dataset:INTERGROWTH_BPD},{id:'hc',dataset:INTERGROWTH_HC},
-    {id:'ac',dataset:INTERGROWTH_AC},{id:'fl',dataset:INTERGROWTH_FL}
-  ].forEach(p=>{
-    const badge=document.getElementById('ec-perc-'+p.id);
-    if(!badge)return;
-    const val=parseFloat(document.getElementById('ec-'+p.id)?.value);
-    if(isNaN(val)||epoca===null){ badge.textContent=''; badge.className='perc-badge'; return; }
-    const perc=intergrowthPercentile(p.dataset,epoca,val);
-    if(!perc){ badge.textContent=''; badge.className='perc-badge'; return; }
-    badge.textContent='percentile '+perc;
-    const n=parseInt(perc); let cls='perc-badge';
-    if(perc.includes('<')||perc.includes('>')) cls+=' perc-fuori';
-    else if(n<10||n>90) cls+=' perc-attenzione';
-    else cls+=' perc-ok';
-    badge.className=cls;
-  });
-  // Percentile del peso (EFW) — usa il valore già calcolato da calcEFW (grammi)
-  const pesoBadge=document.getElementById('ec-perc-peso');
-  if(pesoBadge){
-    const peso=parseFloat((document.getElementById('ec-efw')?.value||'').replace(/[^\d.]/g,''));
-    const pp=(!isNaN(peso)&&epoca!==null&&typeof efwPercentile==='function')?efwPercentile(epoca,peso):null;
-    if(!pp){ pesoBadge.textContent=''; pesoBadge.className='perc-badge'; }
-    else{
-      pesoBadge.textContent='≈ percentile '+pp+' (orientativo)';
-      const n=parseInt(pp); let cls='perc-badge';
-      if(pp.includes('<')||pp.includes('>')) cls+=' perc-fuori';
-      else if(n<10||n>90) cls+=' perc-attenzione';
-      else cls+=' perc-ok';
-      pesoBadge.className=cls;
-    }
-  }
-}
+function aggiornaPercentiliEco(){ aggiornaBioDop('eco'); }
 
 // Curve di crescita dalla scheda ecografia in compilazione (dati non ancora salvati).
 function apriCurveCrescitaEco(){
@@ -14117,6 +14025,35 @@ function _refTitoloEco(ecografo, sonda, sep){
 }
 const _REF_FONTE_DOPPLER='Valori di riferimento: Fetal Medicine Barcelona (fetalmedicinebarcelona.org/calc).';
 
+// Biometria fetale + Velocimetria Doppler nel referto: identiche per visita
+// ostetrica ed ecografia ostetrica. Solo i valori (niente percentili), con la
+// fonte delle curve e quella dei valori Doppler.
+function _refBioDop(x){
+  const pieno=r=>r[1]&&String(r[1]).trim();
+  const mm=v=>v&&String(v).trim()?String(v).trim()+' mm':'';
+  const g=v=>{ const t=String(v||'').replace(/[^\d.,]/g,''); return t?t+' g':''; };
+  const FL={presente:'Presente (normale)',ridotto:'Ridotto',assente:'Assente (AEDF)',invertito:'Invertito (REDF)'};
+  const bio={icon:'',title:'Biometria Fetale',rows:[
+    ['Epoca gestazionale',x.epoca],['CRL',mm(x.crl)],
+    ['DBP',mm(x.bpd)],['CC',mm(x.hc)],['CA',mm(x.ac)],['LF',mm(x.fl)],
+    ['Peso fetale stimato',g(x.peso)]
+  ]};
+  if([x.bpd,x.hc,x.ac,x.fl].some(v=>v&&String(v).trim())) bio.rows.push(['','Curve di riferimento: '+BIOMETRIA_FONTE,{stile:'nota'}]);
+  const dop={icon:'',title:'Velocimetria Doppler',rows:[
+    ['Arteria Ombelicale (AO) — PI',x.ua],
+    ['Arteria Ombelicale (AO) — Flusso diastolico',FL[x.uaFl]||x.uaFl],
+    ['Arteria Cerebrale Media (ACM) — PI',x.mca],
+    ['Arteria Cerebrale Media (ACM) — Velocità massima',x.mcaV&&String(x.mcaV).trim()?x.mcaV+' cm/s':''],
+    ['CPR (ACM-PI / AO-PI)',x.cpr],
+    ['Arteria Uterina destra — PI',x.utDx],['Arteria Uterina sinistra — PI',x.utSx],
+    ['Arterie Uterine — media PI',x.utM],
+    ['Dotto Venoso — PI',x.dv],
+    ['Note Doppler',x.note]
+  ]};
+  if(dop.rows.some(pieno)) dop.rows.push(['',_REF_FONTE_DOPPLER,{stile:'nota'}]);
+  return [bio,dop];
+}
+
 function getRefertoSezioni(v){
   const sez=_getRefertoSezioniBase(v);
   if(Array.isArray(v.integrazioni) && v.integrazioni.length){
@@ -14165,26 +14102,9 @@ function _getRefertoSezioniBase(v){
     const sezEco={icon:'',title:_refTitoloEco(o.ecografo,o.sonda,', '),rows:[
       ['Fattori limitanti',o['fattori-limitanti']],['Eco I trimestre',o.eco1],['Eco II-III trimestre',o.eco23],['Eco III trimestre',o.eco3]
     ]};
-    // Biometria e peso fetale: solo i valori, senza percentili
-    const sezBio={icon:'',title:'Biometria Fetale',rows:[
-      ['Epoca',o['bio-epoca']],
-      ['DBP',o['bio-bpd']?o['bio-bpd']+' mm':''],['CC',o['bio-hc']?o['bio-hc']+' mm':''],
-      ['CA',o['bio-ac']?o['bio-ac']+' mm':''],['LF',o['bio-fl']?o['bio-fl']+' mm':''],
-      ['Peso fetale stimato',o['bio-peso']?o['bio-peso']+' g':'']
-    ]};
-    if(['bio-bpd','bio-hc','bio-ac','bio-fl'].some(k=>o[k]&&String(o[k]).trim())) sezBio.rows.push(['','Curve di riferimento: '+BIOMETRIA_FONTE,{stile:'nota'}]);
-    // Doppler: solo i valori (niente percentili né normale/patologico) e la
-    // fonte dei valori di riferimento, la stessa del link nella compilazione
-    const sezDop={icon:'',title:'Velocimetria Doppler',rows:[
-      ['Arteria Ombelicale (AO) — PI', o['doppler-ua-pi']],
-      ['Arteria Cerebrale Media (ACM) — PI', o['doppler-mca-pi']],
-      ['CPR (ACM-PI / AO-PI)', o['doppler-cpr']],
-      ['Arteria Uterina destra — PI', o['doppler-uta-dx']],
-      ['Arteria Uterina sinistra — PI', o['doppler-uta-sx']],
-      ['Arterie Uterine — media PI', o['doppler-uta-media']],
-      ['Note Doppler', o['doppler-note']]
-    ]};
-    if(sezDop.rows.some(pieno)) sezDop.rows.push(['',_REF_FONTE_DOPPLER,{stile:'nota'}]);
+    const [sezBio,sezDop]=_refBioDop({epoca:o['bio-epoca'],crl:o['bio-crl'],bpd:o['bio-bpd'],hc:o['bio-hc'],ac:o['bio-ac'],fl:o['bio-fl'],peso:o['bio-peso'],
+      ua:o['doppler-ua-pi'],uaFl:o['doppler-ua-flusso'],mca:o['doppler-mca-pi'],mcaV:o['doppler-mca-vmax'],cpr:o['doppler-cpr'],
+      utDx:o['doppler-uta-dx'],utSx:o['doppler-uta-sx'],utM:o['doppler-uta-media'],dv:o['doppler-dv-pi'],note:o['doppler-note']});
     // Informativa subito sotto l'ultima tra ecografia, biometria e doppler compilate
     const sezInfo={icon:'',title:'Informativa',senzaTitolo:true,rows:[]};
     if(o.informativa){
@@ -14224,20 +14144,9 @@ function _getRefertoSezioniBase(v){
     const TIPO_ESAME_LABEL={i_trimestre:'I Trimestre',morfologica:'Morfologica (II trimestre)',iii_trimestre:'III Trimestre',crescita:'Controllo di crescita'};
     const NUM_FETI_LABEL={singola:'Gravidanza singola',gemellare_bi:'Gemellare bicoriale',gemellare_mono:'Gemellare monocoriale'};
     const pieno=r=>r[1]&&String(r[1]).trim();
-    // Doppler: titolo a sé solo se compilato, solo i valori e la fonte dei
-    // valori di riferimento (la stessa del link nella compilazione)
-    const dop=[
-      ['Arteria Ombelicale (AO) — PI', e['doppler-ua-pi']],
-      ['Arteria Ombelicale — Flusso diastolico', e['doppler-ua-flusso']],
-      ['Arteria Cerebrale Media (ACM) — PI', e['doppler-mca-pi']],
-      ['MCA — Velocità Massima', e['doppler-mca-vmax']?e['doppler-mca-vmax']+' cm/s':''],
-      ['CPR (ACM-PI / AO-PI)', e['doppler-cpr']],
-      ['Arteria Uterina Sinistra — PI', e['doppler-utsx-pi']],
-      ['Arteria Uterina Destra — PI', e['doppler-utdx-pi']],
-      ['Dotto Venoso — PI', e['doppler-dv-pi']],
-      ['Note Doppler', e['doppler-note']]
-    ];
-    if(dop.some(pieno)) dop.push(['',_REF_FONTE_DOPPLER,{stile:'nota'}]);
+    const [sezBio,sezDop]=_refBioDop({epoca:e.settimane,crl:e.crl,bpd:e.bpd,hc:e.hc,ac:e.ac,fl:e.fl,peso:e.efw,
+      ua:e['doppler-ua-pi'],uaFl:e['doppler-ua-flusso'],mca:e['doppler-mca-pi'],mcaV:e['doppler-mca-vmax'],cpr:e['doppler-cpr'],
+      utDx:e['doppler-utdx-pi'],utSx:e['doppler-utsx-pi'],utM:e['doppler-uta-media'],dv:e['doppler-dv-pi'],note:e['doppler-note']});
     return [
       // Tipo di esame: solo il testo (es. «Ecografia di datazione»)
       {icon:'',title:'Tipo di Esame',rows:[
@@ -14250,21 +14159,12 @@ function _getRefertoSezioniBase(v){
       {icon:'',title:'Ecografie - Esami',rows:[
         ['Test di screening I trimestre',e['test-screening']],['Ecografia morfologica',e['eco-morfologica']]
       ]},
-      {icon:'',title:'Età Gestazionale',rows:[['Settimane',e.settimane]]},
       // Referto: prima i dati clinici («Gravida a … settimane…»), poi i referti
       {icon:'',title:_refTitoloEco(e.ecografo,e.sonda,', ').replace(/^Ecografia/,'Referto'),rows:[
         ['',e['dati-clinici']],
         ['Fattori limitanti',e['fattori-limitanti']],['Eco I trimestre',e.eco1],['Eco II-III trimestre',e.eco23],['Eco III trimestre',e.eco3]
       ]},
-      // Biometria e peso fetale: solo i valori, senza percentili
-      {icon:'',title:'Biometria Fetale',rows:[
-        ['CRL',e.crl?e.crl+' mm':''],
-        ['BPD',e.bpd?e.bpd+' mm':''],['CC (HC)',e.hc?e.hc+' mm':''],
-        ['FL',e.fl?e.fl+' mm':''],['AC',e.ac?e.ac+' mm':''],
-        ['Peso Fetale Stimato (EFW)',e.efw],
-        ['',['bpd','hc','fl','ac'].some(k=>e[k]&&String(e[k]).trim())?'Curve di riferimento: '+BIOMETRIA_FONTE:'',{stile:'nota'}]
-      ]},
-      {icon:'',title:'Velocimetria Doppler',rows:dop},
+      sezBio, sezDop,
       // Note ecografiche e informativa: senza titolo, più piccole, in corsivo
       {icon:'',title:'Note Ecografiche',senzaTitolo:true,rows:[
         ['',e['note-eco'],{stile:'nota'}],
