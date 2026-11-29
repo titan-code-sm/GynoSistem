@@ -5505,7 +5505,7 @@ function riportaDatiGravidanza(){
   const visitePrec=(p.visite||[])
     .filter(v=>v.tipo==='ob' && v.gravidanzaId===curGravidanzaId && v.obData)
     .sort((a,b)=>new Date(b.data)-new Date(a.data));
-  if(!visitePrec.length) return;
+  if(!visitePrec.length){ riportaDatiGravidanzePrecedenti(p); return; }
   // Per ogni campo prende il primo valore compilato risalendo indietro nelle
   // visite della STESSA gravidanza (non solo dall'ultima).
   OB_CAMPI_RIPORTATI.forEach(f=>{
@@ -5518,6 +5518,24 @@ function riportaDatiGravidanza(){
   });
   obToggleImmuno();
   calcBMIPregravidico();
+}
+
+// Prima visita di una gravidanza NUOVA: riporta dalle gravidanze precedenti
+// solo i dati che non cambiano da una gravidanza all'altra (gruppo, altezza,
+// anamnesi, allergie, familiarità, partner). UM, EPP, PARA, peso, score ed
+// esami restano vuoti perché appartengono alla gravidanza precedente.
+const OB_CAMPI_STABILI=['gruppo','altezza','screening-cervicale','chirurgia','herpes','patologie',
+  'terapie-atto','allergie','fumo','familiarita','partner'];
+function riportaDatiGravidanzePrecedenti(p){
+  const prec=(p.visite||[]).filter(v=>v.tipo==='ob' && v.obData && v.gravidanzaId!==curGravidanzaId)
+    .sort((a,b)=>new Date(b.data)-new Date(a.data));
+  if(!prec.length) return;
+  OB_CAMPI_STABILI.forEach(f=>{
+    const el=document.getElementById('ob-'+f);
+    if(!el || el.value) return;
+    for(const v of prec){ const val=v.obData[f]; if(val && String(val).trim()){ el.value=val; break; } }
+  });
+  if(typeof obToggleImmuno==='function') obToggleImmuno();
 }
 
 // Calcola l'incremento ponderale totale confrontando il peso attuale con quello
@@ -10454,7 +10472,17 @@ function startEditor(tipo, vid=null, gravidanzaScelta){
       closeModal('modal-type');
       chiediNuovaGravidanza(r.chiedi).then(s=>{
         if(!s) return;
-        startEditor(tipo, null, s==='nuova' ? creaNuovaGravidanza(p) : (r.chiedi.gravidanzaId||creaNuovaGravidanza(p)));
+        let gid;
+        if(s==='nuova') gid=creaNuovaGravidanza(p);
+        else if(r.chiedi.gravidanzaId) gid=r.chiedi.gravidanzaId;
+        else {
+          // Visite vecchie senza gravidanza: le collega alla stessa gravidanza
+          // nuova, così i dati della visita precedente vengono riportati.
+          gid=creaNuovaGravidanza(p, r.chiedi.data);
+          (p.visite||[]).forEach(v=>{ if((v.tipo==='ob'||v.tipo==='eco') && !v.gravidanzaId) v.gravidanzaId=gid; });
+          if(typeof salvaDB==='function') salvaDB();
+        }
+        startEditor(tipo, null, gid);
       });
       return;
     }
