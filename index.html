@@ -1170,6 +1170,10 @@ label.form-label{font-weight:550;}
 .visit-tipo-ob{--vt:var(--purple);--vt-dim:rgba(124,58,237,.10);}
 .visit-tipo-eco{--vt:var(--teal);--vt-dim:rgba(8,145,178,.10);}
 .visit-tipo-pr{--vt:var(--orange);--vt-dim:var(--orange-dim);}
+.visit-tipo-ped{--vt:#db2777;--vt-dim:rgba(219,39,119,.10);}
+.pd-badge{font-size:.72rem;font-weight:600;margin-top:4px;min-height:0;}
+.pd-badge-ok{color:#1a7a32;}
+.pd-badge-alto,.pd-badge-basso{color:var(--red);}
 .visit-type{letter-spacing:.04em;font-weight:600;color:var(--vt,var(--label4));}
 body.dark-mode{--purple:#a78bfa;--teal:#38bdf8;}
 @media(pointer:coarse){ .gs-menu-lista button{min-height:46px;} }
@@ -2868,6 +2872,10 @@ body.dark-mode{--purple:#a78bfa;--teal:#38bdf8;}
         <div class="vt-emoji">🌸</div>
         <div class="vt-name">Ginecologica</div>
       </div>
+      <div class="visit-type-card" data-modelli="gineco" onclick="pazChiediConsensoPrimaVisita('ped')">
+        <div class="vt-emoji">🎀</div>
+        <div class="vt-name">Ginecologica pediatrica</div>
+      </div>
       <div class="visit-type-card" data-modelli="gineco" onclick="pazChiediConsensoPrimaVisita('ob')">
         <div class="vt-emoji">🤰</div>
         <div class="vt-name">Ostetrica</div>
@@ -3033,6 +3041,15 @@ body.dark-mode{--purple:#a78bfa;--teal:#38bdf8;}
         <button class="editor-nav-btn" onclick="setEditorTab(this,'gn-2')"><span class="step-num">2</span>Esame obiettivo</button>
         <button class="editor-nav-btn" onclick="setEditorTab(this,'gn-3')"><span class="step-num">3</span>Esami e accertamenti</button>
         <button class="editor-nav-btn" onclick="setEditorTab(this,'gn-4')"><span class="step-num">4</span>Conclusioni</button>
+      </div>
+      <div class="editor-nav" id="editor-nav-ped" style="display:none">
+        <button class="editor-nav-btn active" onclick="setEditorTab(this,'pd-acc')"><span class="step-num">1</span>Accompagnatore</button>
+        <button class="editor-nav-btn" onclick="setEditorTab(this,'pd-anam')"><span class="step-num">2</span>Anamnesi</button>
+        <button class="editor-nav-btn" onclick="setEditorTab(this,'pd-mot')"><span class="step-num">3</span>Motivo</button>
+        <button class="editor-nav-btn" onclick="setEditorTab(this,'pd-eo')"><span class="step-num">4</span>Esame Obiettivo</button>
+        <button class="editor-nav-btn" onclick="setEditorTab(this,'pd-eco')"><span class="step-num">5</span>Ecografia TA</button>
+        <button class="editor-nav-btn" onclick="setEditorTab(this,'pd-esami')"><span class="step-num">6</span>Esami consigliati</button>
+        <button class="editor-nav-btn" onclick="setEditorTab(this,'pd-concl')"><span class="step-num">7</span>Conclusioni</button>
       </div>
       <div class="editor-content">
         <div id="gyno-panels" style="display:block">
@@ -4034,6 +4051,373 @@ body.dark-mode{--purple:#a78bfa;--teal:#38bdf8;}
           </div>
 
         </div><!-- /eco-panels -->
+
+        <!-- ════════ VISITA GINECOLOGICA PEDIATRICA E DELL'ADOLESCENZA (1.9.5) ════════ -->
+        <div id="ped-panels" style="display:none">
+          <input type="hidden" id="pd-consenso-visita">
+          <input type="hidden" id="pd-sospetti">
+
+          <!-- 1 · ACCOMPAGNATORE, RICHIESTA E CONSENSO -->
+          <div id="pd-acc" class="edit-panel">
+            <div class="section-card">
+              <h4 data-icon="👪">Accompagnatore</h4>
+              <div class="field-row r3">
+                <div class="form-group"><label class="form-label">La paziente è accompagnata da</label>
+                  <select id="pd-acc-chi" onchange="pedAggiornaConsensoInfo()">
+                    <option value="">-- Seleziona --</option><option>Madre</option><option>Padre</option><option>Entrambi i genitori</option><option>Tutore legale</option><option>Altro familiare con delega dei genitori</option>
+                  </select></div>
+                <div class="form-group"><label class="form-label">Nome e cognome dell'accompagnatore</label><input id="pd-acc-nome" placeholder="es. Maria Rossi" oninput="pedAggiornaConsensoInfo()"></div>
+                <div class="form-group"><label class="form-label">Documento d'identità</label><input id="pd-acc-doc" placeholder="es. C.I. n° ..."></div>
+              </div>
+              <div class="field-row r2" style="margin-top:10px">
+                <div class="form-group"><label class="form-label">Recapito telefonico</label><input id="pd-acc-tel"></div>
+                <div class="form-group"><label class="form-label">Presenza durante la visita</label>
+                  <select id="pd-presenza">
+                    <option value="">-- Seleziona --</option>
+                    <option>Genitore presente per tutta la visita</option>
+                    <option>Genitore presente durante l'esame obiettivo e l'ecografia; parte del colloquio svolta in privato con la paziente</option>
+                    <option>Genitore e personale sanitario presenti durante l'esame obiettivo</option>
+                  </select></div>
+              </div>
+            </div>
+            <div class="section-card">
+              <h4 data-icon="📨">Richiesta dell'esame</h4>
+              <div class="field-row r2">
+                <div class="form-group"><label class="form-label">Visita richiesta da</label>
+                  <select id="pd-richiedente">
+                    <option value="">-- Seleziona --</option><option>Pediatra di libera scelta</option><option>Genitore</option><option>Medico di medicina generale</option><option>Endocrinologo pediatra</option><option>Altro specialista</option><option>Pronto soccorso</option>
+                  </select></div>
+                <div class="form-group"><label class="form-label">Medico inviante (nome)</label><input id="pd-inviante" placeholder="es. Dott.ssa ..."></div>
+              </div>
+              <div class="form-group" style="margin-top:10px"><label class="form-label">Quesito / motivo dell'invio</label><textarea id="pd-quesito" rows="2" placeholder="es. Menarca da 6 mesi, cicli irregolari: si richiede valutazione ginecologica ed ecografia pelvica"></textarea></div>
+            </div>
+            <div class="section-card informativa-card">
+              <h4 data-icon="✍️">Consenso del genitore e assenso della minore</h4>
+              <label style="display:flex;align-items:flex-start;gap:10px;cursor:pointer;margin-bottom:10px">
+                <input type="checkbox" id="pd-consenso-gen" checked style="width:18px;height:18px;margin-top:2px;flex-shrink:0">
+                <span>Il genitore/tutore che accompagna la paziente <b>richiede l'esame e firma il consenso informato</b> alla visita e all'ecografia pelvica transaddominale.</span>
+              </label>
+              <label style="display:flex;align-items:flex-start;gap:10px;cursor:pointer">
+                <input type="checkbox" id="pd-assenso" checked style="width:18px;height:18px;margin-top:2px;flex-shrink:0">
+                <span>La paziente è stata informata con parole adatte alla sua età e <b>acconsente</b> alla visita (assenso della minore). Non si eseguono visita con speculum né esplorazione bimanuale.</span>
+              </label>
+              <div id="pd-consenso-stato" style="margin-top:12px;font-size:.82rem;color:var(--label3)"></div>
+              <button type="button" class="btn btn-ghost btn-sm" style="margin-top:10px" onclick="pedApriConsenso()">✍️ Consenso informato firmato dal genitore</button>
+            </div>
+          </div>
+
+          <!-- 2 · ANAMNESI -->
+          <div id="pd-anam" class="edit-panel">
+            <div class="section-card">
+              <h4 data-icon="📋">Dati generali</h4>
+              <div class="field-row r4">
+                <div class="form-group"><label class="form-label">Età (anni)</label><input type="number" id="pd-eta" oninput="pedRicalcola()"></div>
+                <div class="form-group"><label class="form-label">Altezza (cm)</label><input id="pd-altezza" oninput="pedRicalcola()"></div>
+                <div class="form-group"><label class="form-label">Peso (kg)</label><input id="pd-peso" oninput="pedRicalcola()"></div>
+                <div class="form-group"><label class="form-label">BMI (automatico)</label><input id="pd-bmi" readonly></div>
+              </div>
+              <div class="field-row r3" style="margin-top:10px">
+                <div class="form-group"><label class="form-label">Percentili altezza / BMI (curve WHO o Cacciari)</label><input id="pd-percentili" placeholder="es. altezza 50° pc, BMI 75° pc"></div>
+                <div class="form-group"><label class="form-label">PA (mmHg)</label><input id="pd-pa" placeholder="es. 105/65"></div>
+                <div class="form-group"><label class="form-label">Classe frequentata</label><input id="pd-scuola" placeholder="es. 2ª media"></div>
+              </div>
+              <div style="font-size:.74rem;color:var(--label4);margin-top:6px">Nelle minorenni il BMI si valuta sui percentili per età e sesso, non sulle soglie dell'adulta.</div>
+            </div>
+            <div class="section-card">
+              <h4 data-icon="👶">Nascita</h4>
+              <div class="field-row r3">
+                <div class="form-group"><label class="form-label">Età gestazionale alla nascita</label><input id="pd-nascita-eg" placeholder="es. a termine, 39 sett."></div>
+                <div class="form-group"><label class="form-label">Peso alla nascita (g)</label><input id="pd-nascita-peso" placeholder="es. 3200"></div>
+                <div class="form-group"><label class="form-label">Note (SGA, patologie neonatali)</label><input id="pd-nascita-note" placeholder="es. piccola per età gestazionale"></div>
+              </div>
+            </div>
+            <div class="section-card">
+              <h4 data-icon="🌱">Sviluppo puberale</h4>
+              <div class="field-row r4">
+                <div class="form-group"><label class="form-label">Telarca (età)</label><input id="pd-telarca" placeholder="es. 10 anni" oninput="pedRicalcola()"></div>
+                <div class="form-group"><label class="form-label">Pubarca (età)</label><input id="pd-pubarca" placeholder="es. 10,5 anni"></div>
+                <div class="form-group"><label class="form-label">Menarca (età)</label><input id="pd-menarca" placeholder="es. 12 anni / non ancora" oninput="pedRicalcola()"></div>
+                <div class="form-group"><label class="form-label">UM (ultima mestruazione)</label><input type="date" id="pd-um"></div>
+              </div>
+              <div class="field-row r2" style="margin-top:10px">
+                <div class="form-group"><label class="form-label">Scatto di crescita</label><input id="pd-crescita" placeholder="es. avvenuto a 11 anni / in corso"></div>
+                <div class="form-group"><label class="form-label">Età del menarca di madre e sorelle</label><input id="pd-menarca-fam" placeholder="es. madre 13 anni"></div>
+              </div>
+              <div id="pd-puberta-avviso" class="ob-avviso" style="display:none"></div>
+            </div>
+            <div class="section-card">
+              <h4 data-icon="🩸">Ciclo mestruale</h4>
+              <div class="field-row r4">
+                <div class="form-group"><label class="form-label">Intervallo tra i cicli (giorni)</label><input id="pd-ciclo-intervallo" placeholder="es. 28 / 25-40" oninput="pedRicalcola()"></div>
+                <div class="form-group"><label class="form-label">Durata del flusso (giorni)</label><input id="pd-ciclo-durata" placeholder="es. 5" oninput="pedRicalcola()"></div>
+                <div class="form-group"><label class="form-label">Andamento</label>
+                  <select id="pd-ciclo-andamento" onchange="pedRicalcola()"><option value="">-- Seleziona --</option><option>Regolare</option><option>Irregolare</option><option>Assente (amenorrea)</option><option>Non ancora comparso</option></select></div>
+                <div class="form-group"><label class="form-label">PBAC (punteggio pictogramma)</label><input id="pd-pbac" placeholder="> 100 = flusso abbondante" oninput="pedRicalcola()"></div>
+              </div>
+              <div class="field-row r2" style="margin-top:10px">
+                <div class="form-group"><label class="form-label">Quantità del flusso</label>
+                  <select onchange="appendGDText('pd-ciclo-quantita',this.options[this.selectedIndex].text);this.selectedIndex=0">
+                    <option value="">-- Aggiungi --</option><option>Flusso normale (3-6 assorbenti/die)</option><option>Cambio dell'assorbente ogni 1-2 ore</option><option>Coaguli > 2,5 cm</option><option>Necessità di cambiarsi di notte</option><option>Macchie sugli abiti o sulle lenzuola</option><option>Flusso scarso</option>
+                  </select>
+                  <input id="pd-ciclo-quantita" placeholder="dettagli..." style="margin-top:6px"></div>
+                <div class="form-group"><label class="form-label">Sanguinamenti fuori dal ciclo</label><input id="pd-ciclo-extra" placeholder="es. spotting intermestruale"></div>
+              </div>
+              <div class="field-row r3" style="margin-top:10px">
+                <div class="form-group"><label class="form-label">Dismenorrea</label>
+                  <select id="pd-dismenorrea"><option value="">-- Seleziona --</option><option>Assente</option><option>Lieve, non limita le attività</option><option>Moderata, risponde ai FANS</option><option>Severa, con assenze scolastiche</option><option>Severa, non risponde ai FANS</option></select></div>
+                <div class="form-group"><label class="form-label">Dolore (VAS 0-10) / giorni di scuola persi</label><input id="pd-dismenorrea-vas" placeholder="es. VAS 8, 2 giorni/mese"></div>
+                <div class="form-group"><label class="form-label">Sintomi premestruali / altri sintomi</label><input id="pd-spm" placeholder="es. cefalea, nausea, sbalzi d'umore"></div>
+              </div>
+              <div id="pd-ciclo-avviso" class="ob-avviso" style="display:none"></div>
+            </div>
+            <div class="section-card">
+              <h4 data-icon="🧬">Segni endocrini</h4>
+              <div class="field-row r3">
+                <div class="form-group"><label class="form-label">Acne</label>
+                  <select id="pd-acne"><option value="">-- Seleziona --</option><option>Assente</option><option>Lieve (comedonica)</option><option>Moderata (papulo-pustolosa)</option><option>Severa / nodulo-cistica</option></select></div>
+                <div class="form-group"><label class="form-label">Irsutismo (Ferriman-Gallwey modificato)</label><input id="pd-irsutismo" placeholder="es. FG 6 (≥ 4-6 = irsutismo)"></div>
+                <div class="form-group"><label class="form-label">Altri segni (alopecia, acanthosis, smagliature)</label><input id="pd-cute"></div>
+              </div>
+              <div class="field-row r2" style="margin-top:10px">
+                <div class="form-group"><label class="form-label">Galattorrea</label><input id="pd-galattorrea" placeholder="assente/presente"></div>
+                <div class="form-group"><label class="form-label">Cefalea / disturbi visivi / olfatto</label><input id="pd-cefalea" placeholder="assenti"></div>
+              </div>
+            </div>
+            <div class="section-card">
+              <h4 data-icon="🩹">Storia emorragica (screening coagulopatie)</h4>
+              <div class="macro-wrap" id="pd-emorragica-btns"></div>
+              <textarea id="pd-emorragica" rows="2" style="margin-top:8px" placeholder="Seleziona dai pulsanti o scrivi..."></textarea>
+            </div>
+            <div class="section-card">
+              <h4 data-icon="📝">Anamnesi patologica</h4>
+              <div class="field-row r2">
+                <div class="form-group"><label class="form-label">Patologie croniche (tiroide, celiachia, diabete, epilessia...)</label><textarea id="pd-patologie" rows="2"></textarea></div>
+                <div class="form-group"><label class="form-label">Farmaci in uso</label><textarea id="pd-farmaci" rows="2" placeholder="es. valproato, antipsicotici, ormoni..."></textarea></div>
+              </div>
+              <div class="field-row r3" style="margin-top:10px">
+                <div class="form-group"><label class="form-label">Allergie</label><textarea id="pd-allergie" rows="2" placeholder="Nessuna nota..."></textarea></div>
+                <div class="form-group"><label class="form-label">Interventi / ricoveri</label><textarea id="pd-chirurgia" rows="2"></textarea></div>
+                <div class="form-group"><label class="form-label">Vaccinazione HPV</label>
+                  <select onchange="appendGDText('pd-vaccini',this.options[this.selectedIndex].text);this.selectedIndex=0"><option value="">-- Aggiungi --</option><option>Vaccinazione HPV completata</option><option>Vaccinazione HPV in corso</option><option>Non vaccinata per HPV</option></select>
+                  <input id="pd-vaccini" placeholder="dettagli..." style="margin-top:6px"></div>
+              </div>
+            </div>
+            <div class="section-card">
+              <h4 data-icon="🧒">Stile di vita e aspetti psicosociali</h4>
+              <div style="font-size:.74rem;color:var(--label4);margin-bottom:8px">Schema HEADSS: le domande più personali (umore, abitudini, sessualità) è bene porle in privato alla ragazza, se lei e il genitore sono d'accordo.</div>
+              <div class="field-row r3">
+                <div class="form-group"><label class="form-label">Sport (tipo, ore/settimana)</label><input id="pd-sport" placeholder="es. danza agonistica, 10 h/sett."></div>
+                <div class="form-group"><label class="form-label">Alimentazione / variazioni di peso</label><input id="pd-alimentazione" placeholder="es. dieta restrittiva, calo di 5 kg"></div>
+                <div class="form-group"><label class="form-label">Umore, scuola, stress</label><input id="pd-umore"></div>
+              </div>
+              <div class="field-row r3" style="margin-top:10px">
+                <div class="form-group"><label class="form-label">Fumo / alcol / sostanze</label><input id="pd-abitudini" placeholder="nega"></div>
+                <div class="form-group"><label class="form-label">Attività sessuale (riservato)</label>
+                  <select id="pd-sessualita"><option value="">-- Seleziona --</option><option>Non riferita</option><option>Riferita</option><option>Non indagata</option></select></div>
+                <div class="form-group"><label class="form-label">Contraccezione</label><input id="pd-contraccezione"></div>
+              </div>
+            </div>
+            <div class="section-card">
+              <h4 data-icon="👪">Familiarità</h4>
+              <div class="macro-wrap" id="pd-famil-btns"></div>
+              <textarea id="pd-familiarita" rows="2" style="margin-top:8px" placeholder="Seleziona dai pulsanti sopra o scrivi liberamente..."></textarea>
+            </div>
+          </div>
+
+          <!-- 3 · MOTIVO E SINTOMI -->
+          <div id="pd-mot" class="edit-panel">
+            <div class="section-card">
+              <h4 data-icon="🎯">Motivo della visita</h4>
+              <div class="form-group"><textarea id="pd-motivo" rows="4" placeholder="Descrivere il motivo della visita..."></textarea></div>
+              <div class="macro-wrap" id="pd-motivo-btns"></div>
+            </div>
+            <div class="section-card">
+              <h4 data-icon="🩺">Sintomi riferiti</h4>
+              <div class="field-row r2">
+                <div class="form-group"><label class="form-label">Dolore pelvico / addominale</label><input id="pd-sint-dolore" placeholder="es. ciclico, acuto, cronico (> 6 mesi)"></div>
+                <div class="form-group"><label class="form-label">Perdite vaginali</label><input id="pd-sint-perdite" placeholder="es. bianche, maleodoranti, ematiche"></div>
+              </div>
+              <div class="field-row r3" style="margin-top:10px">
+                <div class="form-group"><label class="form-label">Prurito / bruciore vulvare</label><input id="pd-sint-prurito"></div>
+                <div class="form-group"><label class="form-label">Disturbi urinari</label><input id="pd-sint-urinari"></div>
+                <div class="form-group"><label class="form-label">Alvo</label><input id="pd-sint-alvo" placeholder="es. stipsi"></div>
+              </div>
+            </div>
+          </div>
+
+          <!-- 4 · ESAME OBIETTIVO (senza speculum né bimanuale) -->
+          <div id="pd-eo" class="edit-panel">
+            <div class="ob-suggerimento" style="display:flex">ℹ️ Visita pediatrica: <b>non si eseguono visita con speculum né esplorazione bimanuale</b>. I genitali esterni si valutano solo con l'ispezione, alla presenza del genitore.</div>
+            <div class="section-card">
+              <h4 data-icon="🔍">Esame obiettivo generale</h4>
+              <div class="form-group"><textarea id="pd-esame-generale" rows="2"></textarea></div>
+              <div class="macro-wrap" id="pd-esame-generale-btns"></div>
+            </div>
+            <div class="section-card">
+              <h4 data-icon="🌱">Stadio puberale (Tanner)</h4>
+              <div class="field-row r2">
+                <div class="form-group"><label class="form-label">Seno (B)</label>
+                  <select id="pd-tanner-b" onchange="pedRicalcola()"><option value="">-- Seleziona --</option>
+                    <option value="B1">B1 · prepuberale, solo papilla rilevata</option><option value="B2">B2 · bottone mammario, areola allargata</option><option value="B3">B3 · seno e areola più grandi, contorno unico</option><option value="B4">B4 · areola e papilla formano un secondo rilievo</option><option value="B5">B5 · seno adulto</option></select></div>
+                <div class="form-group"><label class="form-label">Peli pubici (PH)</label>
+                  <select id="pd-tanner-ph"><option value="">-- Seleziona --</option>
+                    <option value="PH1">PH1 · assenti</option><option value="PH2">PH2 · pochi peli lunghi e sottili sulle grandi labbra</option><option value="PH3">PH3 · più scuri e ricci, sul pube</option><option value="PH4">PH4 · tipo adulto, non sulle cosce</option><option value="PH5">PH5 · adulto, estesi alle cosce</option></select></div>
+              </div>
+            </div>
+            <div class="section-card">
+              <h4 data-icon="👁️">Genitali esterni (solo ispezione)</h4>
+              <div class="form-group" style="margin-bottom:8px"><label class="form-label">Seleziona testo standard</label>
+                <select id="pd-genitali-sel" onchange="applyGDTemplate('pedGenitali','pd-genitali-sel','pd-genitali')"></select></div>
+              <div class="form-group"><textarea id="pd-genitali" rows="3"></textarea></div>
+            </div>
+            <div class="section-card">
+              <h4 data-icon="🧪">Prelievi eseguiti</h4>
+              <div class="form-group"><input id="pd-prelievi" placeholder="es. tampone vulvare per esame colturale"></div>
+            </div>
+          </div>
+
+          <!-- 5 · ECOGRAFIA PELVICA TRANSADDOMINALE -->
+          <div id="pd-eco" class="edit-panel">
+            <div class="section-card">
+              <h4 data-icon="🖥️">Esame e stadio di riferimento</h4>
+              <div class="field-row r4">
+                <div class="form-group"><label class="form-label">Ecografo</label><input id="pd-ecografo" list="dl-gd-ecografo" placeholder="es. Voluson S10"></div>
+                <div class="form-group"><label class="form-label">Sonda / via</label><input id="pd-sonda" list="dl-gd-sonda" placeholder="TA"></div>
+                <div class="form-group"><label class="form-label">Vescica</label>
+                  <select id="pd-vescica"><option value="">-- Seleziona --</option><option>adeguatamente repleta</option><option>parzialmente repleta</option><option>poco repleta (esame limitato)</option></select></div>
+                <div class="form-group"><label class="form-label">Fattori limitanti</label><input id="pd-limitanti" placeholder="es. meteorismo"></div>
+              </div>
+              <div class="form-group" style="margin-top:10px"><label class="form-label">Valori di riferimento per lo stadio</label>
+                <select id="pd-stadio" onchange="pedRicalcola()">
+                  <option value="">Automatico (da età, Tanner e menarca)</option>
+                  <option value="neonatale">Neonatale (primi 3 mesi)</option>
+                  <option value="prepuberale">Prepuberale (Tanner B1)</option>
+                  <option value="puberale">Puberale, prima del menarca (Tanner B2-B4)</option>
+                  <option value="postmenarcale">Dopo il menarca</option>
+                </select></div>
+              <div id="pd-stadio-info" style="font-size:.78rem;color:var(--label3);margin-top:6px"></div>
+            </div>
+            <div class="section-card">
+              <h4 data-icon="🍐">Utero</h4>
+              <div class="field-row r4">
+                <div class="form-group"><label class="form-label">Lunghezza (mm)</label><input id="pd-ut-lung" inputmode="decimal" oninput="pedRicalcola()"><div class="pd-badge" id="pdb-ut-lung"></div></div>
+                <div class="form-group"><label class="form-label">AP corpo (mm)</label><input id="pd-ut-ap" inputmode="decimal" oninput="pedRicalcola()"></div>
+                <div class="form-group"><label class="form-label">AP collo (mm)</label><input id="pd-ut-collo" inputmode="decimal" oninput="pedRicalcola()"></div>
+                <div class="form-group"><label class="form-label">Trasverso (mm)</label><input id="pd-ut-trasv" inputmode="decimal" oninput="pedRicalcola()"></div>
+              </div>
+              <div class="field-row r4" style="margin-top:10px">
+                <div class="form-group"><label class="form-label">Volume (mL, automatico)</label><input id="pd-ut-vol" readonly><div class="pd-badge" id="pdb-ut-vol"></div></div>
+                <div class="form-group"><label class="form-label">Rapporto corpo/collo (auto)</label><input id="pd-ut-rapporto" readonly><div class="pd-badge" id="pdb-ut-rapporto"></div></div>
+                <div class="form-group"><label class="form-label">Morfologia</label>
+                  <select id="pd-ut-forma"><option value="">-- Seleziona --</option><option>tubulare (corpo ≈ collo)</option><option>a goccia / a spatola (collo prevalente)</option><option>a pera (corpo prevalente, tipo adulto)</option><option>sospetta anomalia mülleriana</option><option>utero non visualizzato</option></select></div>
+                <div class="form-group"><label class="form-label">Posizione</label>
+                  <select id="pd-ut-pos"><option value="">-- Seleziona --</option><option>antiverso-flesso</option><option>intermedio</option><option>retroverso</option></select></div>
+              </div>
+              <div class="field-row r4" style="margin-top:10px">
+                <div class="form-group"><label class="form-label">Endometrio (mm)</label><input id="pd-endo" inputmode="decimal" oninput="pedRicalcola()"><div class="pd-badge" id="pdb-endo"></div></div>
+                <div class="form-group"><label class="form-label">Aspetto endometrio</label>
+                  <select id="pd-endo-aspetto" onchange="pedRicalcola()"><option value="">-- Seleziona --</option><option>non visibile</option><option>sottile, lineare</option><option>trilaminare (proliferativo)</option><option>iperecogeno (secretivo)</option><option>mestruale</option></select></div>
+                <div class="form-group"><label class="form-label">Cavità uterina</label>
+                  <select id="pd-cavita"><option value="">-- Seleziona --</option><option>virtuale</option><option>minima falda fluida</option><option>distesa da materiale ecogeno (sospetto ematometra)</option></select></div>
+                <div class="form-group"><label class="form-label">Vagina</label>
+                  <select id="pd-vagina"><option value="">-- Seleziona --</option><option>non distesa</option><option>distesa da materiale ecogeno (sospetto ematocolpo)</option><option>non visualizzata</option></select></div>
+              </div>
+            </div>
+            <div class="section-card">
+              <h4 data-icon="⚪">Ovaio destro</h4>
+              <div class="field-row r4">
+                <div class="form-group"><label class="form-label">Diametri (mm)</label><input id="pd-ovdx-diam" placeholder="es. 25 x 15 x 12" oninput="pedRicalcola()"></div>
+                <div class="form-group"><label class="form-label">Volume (mL, automatico)</label><input id="pd-ovdx-vol" readonly><div class="pd-badge" id="pdb-ovdx-vol"></div></div>
+                <div class="form-group"><label class="form-label">N° follicoli</label><input id="pd-ovdx-foll" inputmode="numeric" oninput="pedRicalcola()"></div>
+                <div class="form-group"><label class="form-label">Follicolo / cisti maggiore (mm)</label><input id="pd-ovdx-fmax" inputmode="decimal" oninput="pedRicalcola()"><div class="pd-badge" id="pdb-ovdx-fmax"></div></div>
+              </div>
+              <div class="field-row r2" style="margin-top:10px">
+                <div class="form-group"><label class="form-label">Aspetto</label>
+                  <select id="pd-ovdx-aspetto"><option value="">-- Seleziona --</option><option>normale per l'età</option><option>microfollicolare (follicoli &lt; 4 mm)</option><option>multifollicolare (≥ 6 follicoli 4-9 mm)</option><option>follicolo dominante</option><option>cisti funzionale anecogena</option><option>cisti a contenuto emorragico</option><option>formazione complessa / solida</option><option>aumentato di volume con follicoli periferici ed edema stromale</option><option>non visualizzato</option></select></div>
+                <div class="form-group"><label class="form-label">Note / Doppler</label><input id="pd-ovdx-note" placeholder="es. vascolarizzazione presente"></div>
+              </div>
+            </div>
+            <div class="section-card">
+              <h4 data-icon="⚪">Ovaio sinistro</h4>
+              <div class="field-row r4">
+                <div class="form-group"><label class="form-label">Diametri (mm)</label><input id="pd-ovsx-diam" placeholder="es. 25 x 15 x 12" oninput="pedRicalcola()"></div>
+                <div class="form-group"><label class="form-label">Volume (mL, automatico)</label><input id="pd-ovsx-vol" readonly><div class="pd-badge" id="pdb-ovsx-vol"></div></div>
+                <div class="form-group"><label class="form-label">N° follicoli</label><input id="pd-ovsx-foll" inputmode="numeric" oninput="pedRicalcola()"></div>
+                <div class="form-group"><label class="form-label">Follicolo / cisti maggiore (mm)</label><input id="pd-ovsx-fmax" inputmode="decimal" oninput="pedRicalcola()"><div class="pd-badge" id="pdb-ovsx-fmax"></div></div>
+              </div>
+              <div class="field-row r2" style="margin-top:10px">
+                <div class="form-group"><label class="form-label">Aspetto</label>
+                  <select id="pd-ovsx-aspetto"><option value="">-- Seleziona --</option><option>normale per l'età</option><option>microfollicolare (follicoli &lt; 4 mm)</option><option>multifollicolare (≥ 6 follicoli 4-9 mm)</option><option>follicolo dominante</option><option>cisti funzionale anecogena</option><option>cisti a contenuto emorragico</option><option>formazione complessa / solida</option><option>aumentato di volume con follicoli periferici ed edema stromale</option><option>non visualizzato</option></select></div>
+                <div class="form-group"><label class="form-label">Note / Doppler</label><input id="pd-ovsx-note" placeholder="es. vascolarizzazione presente"></div>
+              </div>
+            </div>
+            <div class="section-card">
+              <h4 data-icon="💧">Pelvi</h4>
+              <div class="field-row r2">
+                <div class="form-group"><label class="form-label">Douglas</label>
+                  <select id="pd-douglas"><option value="">-- Seleziona --</option><option>libero</option><option>minima falda fluida (fisiologica)</option><option>versamento corpuscolato</option></select></div>
+                <div class="form-group"><label class="form-label">Altri reperti (reni, vescica, masse)</label><input id="pd-eco-altro"></div>
+              </div>
+              <div id="pd-eco-avvisi" class="ob-avviso" style="display:none"></div>
+            </div>
+            <div class="section-card">
+              <h4 data-icon="📄">Referto ecografico</h4>
+              <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:flex-end;margin-bottom:8px">
+                <div class="form-group" style="flex:1;min-width:220px"><label class="form-label">Seleziona testo standard</label>
+                  <select id="pd-eco-sel" onchange="applyGDTemplate('pedEcografia','pd-eco-sel','pd-ecografia')"></select></div>
+                <button type="button" class="btn btn-primary btn-sm" onclick="pedComponiReferto()">✨ Scrivi il referto dalle misure</button>
+              </div>
+              <div class="form-group"><textarea id="pd-ecografia" rows="10"></textarea></div>
+            </div>
+            <div class="section-card informativa-card">
+              <h4 data-icon="📋">Informativa e consenso</h4>
+              <label style="display:flex;align-items:flex-start;gap:10px;cursor:pointer;">
+                <input type="checkbox" id="pd-informativa-chk" checked style="width:18px;height:18px;margin-top:2px;flex-shrink:0">
+                <span class="informativa-testo"></span>
+              </label>
+            </div>
+            <div class="section-card">
+              <details id="pd-rif-box"><summary style="cursor:pointer;font-weight:600">📖 Valori di riferimento e bibliografia</summary><div id="pd-rif" style="margin-top:10px;font-size:.8rem"></div></details>
+            </div>
+          </div>
+
+          <!-- 6 · ESAMI CONSIGLIATI -->
+          <div id="pd-esami" class="edit-panel">
+            <div class="section-card">
+              <h4 data-icon="🧭">Sospetto clinico</h4>
+              <div style="font-size:.78rem;color:var(--label4);margin-bottom:10px">Spunta uno o più sospetti: sotto compaiono gli esami consigliati, da aggiungere con un clic e poi modificare.</div>
+              <div id="pd-sospetti-lista" style="display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:6px"></div>
+              <div id="pd-esami-anteprima" style="margin-top:12px"></div>
+            </div>
+            <div class="section-card">
+              <h4 data-icon="🧾">Esami richiesti</h4>
+              <div class="form-group"><textarea id="pd-esami-richiesti" rows="8"></textarea></div>
+              <div class="macro-wrap" id="pd-esami-richiesti-btns"></div>
+            </div>
+          </div>
+
+          <!-- 7 · CONCLUSIONI -->
+          <div id="pd-concl" class="edit-panel">
+            <div class="section-card">
+              <h4 data-icon="✅">Conclusioni</h4>
+              <div class="form-group"><textarea id="pd-conclusioni" rows="3"></textarea></div>
+              <div class="macro-wrap" id="pd-conclusioni-btns"></div>
+            </div>
+            <div class="section-card">
+              <h4 data-icon="💊">Terapia<button type="button" class="btn btn-ghost btn-sm" style="margin-left:auto;padding:4px 10px;font-size:0.72rem;" onclick="apriSelettoreFarmaciVisita('pd-terapia')">+ Farmaci</button></h4>
+              <div class="form-group"><textarea id="pd-terapia" rows="3"></textarea></div>
+              <div class="macro-wrap" id="pd-terapia-btns"></div>
+            </div>
+            <div class="section-card">
+              <h4 data-icon="📨">Indicazioni per il pediatra / medico curante</h4>
+              <div class="form-group"><textarea id="pd-note-pediatra" rows="2"></textarea></div>
+            </div>
+            <div class="section-card">
+              <h4 data-icon="🔄">Prossimi controlli</h4>
+              <div class="form-group"><textarea id="pd-prossimi" rows="2" placeholder="es. controllo tra 6 mesi con diario mestruale"></textarea></div>
+            </div>
+          </div>
+        </div><!-- /ped-panels -->
 
         <!-- ════════ VISITA GENERICA (modello Base: valida per ogni specialità) ════════ -->
         <div id="gen-panels" style="display:none">
@@ -5176,7 +5560,7 @@ const _FRASI_PREDEFINITE={}, _FRASI_BASE={};
 // Tendine "aggiungi testo" delle schede visita (opzioni con il testo completo
 // in data-full): ognuna diventa una sezione modificabile "opz_<campo>".
 let _TENDINE=null;
-const _PANNELLI_MODELLO={'gyno-panels':['Visita ginecologica','gineco'],'ob-panels':['Visita ostetrica','gineco'],'eco-panels':['Ecografia ostetrica','gineco'],'gen-panels':['Visita','base'],'pr-panels':['Visita proctologica','proct']};
+const _PANNELLI_MODELLO={'gyno-panels':['Visita ginecologica','gineco'],'ped-panels':['Visita ginecologica pediatrica','gineco'],'ob-panels':['Visita ostetrica','gineco'],'eco-panels':['Ecografia ostetrica','gineco'],'gen-panels':['Visita','base'],'pr-panels':['Visita proctologica','proct']};
 function _tendineCategorie(){
   if(_TENDINE) return _TENDINE;
   _TENDINE=[];
@@ -6184,7 +6568,8 @@ function aggiornaEtaEditor(){
   const p=DB.pazienti.find(x=>x.id===(_editorPazId!=null?_editorPazId:curPaz));
   const eta=p?gsEtaAnni(p.nascita, dataVisitaEditor()||gsOggi()):null;
   if(eta==null||eta<0) return;
-  ['ob-eta','gd-eta','pr-eta'].forEach(id=>{ const e=document.getElementById(id); if(e) e.value=eta; });
+  ['ob-eta','gd-eta','pr-eta','pd-eta'].forEach(id=>{ const e=document.getElementById(id); if(e) e.value=eta; });
+  if(curMode==='ped' && typeof pedRicalcola==='function') pedRicalcola();
 }
 function ricollegaGravidanzaPerData(){
   const data=dataVisitaEditor()||gsOggi();
@@ -9112,7 +9497,7 @@ function resetFiltriAvanzati(){
 // Testo di una visita su cui cercare (diagnosi/conclusioni, terapia, note),
 // indipendentemente dal tipo di visita (ognuno usa nomi di campo diversi).
 function testoRicercabileVisita(v){
-  const d=v.obData||v.ecoData||v.gynoData||v.genData||v.prData||{};
+  const d=v.obData||v.ecoData||v.gynoData||v.genData||v.prData||v.pedData||{};
   return [d.diagnosi, d.conclusioni, d.terapia, d.motivo, d.note, d['note-eco'], d['counselling-txt']].filter(Boolean).join(' ');
 }
 
@@ -9132,7 +9517,7 @@ function renderPazienti(){
 
   // Filtro per categoria di visita eseguita (ginecologiche / ostetriche / ecografie)
   if(filtroCategoriaPaz!=='all'){
-    filtered=filtered.filter(p=>(p.visite||[]).some(v=>v.tipo===filtroCategoriaPaz));
+    filtered=filtered.filter(p=>(p.visite||[]).some(v=>v.tipo===filtroCategoriaPaz || (filtroCategoriaPaz==='gyno' && v.tipo==='ped')));
   }
 
   // ── Filtri avanzati ──
@@ -9349,7 +9734,7 @@ function renderPazRiepilogo(p){
   const settGrav=ga && typeof calcolaSettimaneGravidanza==='function' ? calcolaSettimaneGravidanza(p, ga.gravidanzaId, new Date()) : null;
   const visiteOrdinate=[...(p.visite||[])].sort((a,b)=>new Date(b.data)-new Date(a.data));
   const ultima=visiteOrdinate[0];
-  const TIPO_LABEL={gyno:'Ginecologica',ob:'Ostetrica',eco:'Ecografia',gen:'Visita',pr:'Proctologica'};
+  const TIPO_LABEL={gyno:'Ginecologica',ob:'Ostetrica',eco:'Ecografia',gen:'Visita',pr:'Proctologica',ped:'Ginecologica pediatrica'};
   const oggi=new Date();
   const prossimo=(p.alerts||[]).filter(a=>new Date(a.data)>=oggi).sort((a,b)=>new Date(a.data)-new Date(b.data))[0];
   // "Farmaci in terapia": sia le terapie croniche inserite manualmente, sia
@@ -9399,7 +9784,7 @@ function _allergieAttivePaziente(p){
   const set=new Set();
   if(p.allergie && p.allergie.trim()) set.add(p.allergie.trim());
   (p.visite||[]).forEach(v=>{
-    const val = v.tipo==='ob' ? (v.obData||{}).allergie : v.tipo==='gyno' ? (v.gynoData||{}).allergie : v.tipo==='gen' ? (v.genData||{}).allergie : v.tipo==='pr' ? (v.prData||{}).allergie : null;
+    const val = v.tipo==='ob' ? (v.obData||{}).allergie : v.tipo==='gyno' ? (v.gynoData||{}).allergie : v.tipo==='gen' ? (v.genData||{}).allergie : v.tipo==='pr' ? (v.prData||{}).allergie : v.tipo==='ped' ? (v.pedData||{}).allergie : null;
     if(val && val.trim()) set.add(val.trim());
   });
   return [...set];
@@ -9437,8 +9822,8 @@ function costruisciRiassuntoPaziente(p){
 
   const visite=[...(p.visite||[])].sort((a,b)=>new Date(a.data)-new Date(b.data));
   if(visite.length){
-    const TIPO_LABEL_SING={gyno:'ginecologica',ob:'ostetrica',eco:'ecografica',gen:'generica',pr:'proctologica'};
-    const TIPO_LABEL_PL={gyno:'ginecologiche',ob:'ostetriche',eco:'ecografiche',gen:'generiche',pr:'proctologiche'};
+    const TIPO_LABEL_SING={gyno:'ginecologica',ob:'ostetrica',eco:'ecografica',gen:'generica',pr:'proctologica',ped:'ginecologica pediatrica'};
+    const TIPO_LABEL_PL={gyno:'ginecologiche',ob:'ostetriche',eco:'ecografiche',gen:'generiche',pr:'proctologiche',ped:'ginecologiche pediatriche'};
     const conteggi={};
     visite.forEach(v=>{ conteggi[v.tipo]=(conteggi[v.tipo]||0)+1; });
     const dettagliTipi=Object.entries(conteggi).map(([t,n])=>`${n} ${n===1?(TIPO_LABEL_SING[t]||t):(TIPO_LABEL_PL[t]||t)}`).join(', ');
@@ -9457,7 +9842,7 @@ function costruisciRiassuntoPaziente(p){
   // ── Sintesi clinica: anamnesi rilevante (da tutte le visite) + dati salienti dell'ultima visita eseguita, di qualunque tipo ──
   const anamnesiPezzi=new Set();
   visite.forEach(v=>{
-    const dati = v.tipo==='ob' ? v.obData : v.tipo==='gyno' ? v.gynoData : v.tipo==='gen' ? v.genData : v.tipo==='pr' ? v.prData : null;
+    const dati = v.tipo==='ob' ? v.obData : v.tipo==='gyno' ? v.gynoData : v.tipo==='gen' ? v.genData : v.tipo==='pr' ? v.prData : v.tipo==='ped' ? v.pedData : null;
     if(!dati) return;
     [dati.patologie, dati.chirurgia, dati['anamnesi-remota'], dati.familiarita].forEach(x=>{ if(x && x.trim() && !/^(nega|nessuna|no)\.?$/i.test(x.trim())) anamnesiPezzi.add(x.trim()); });
   });
@@ -9465,10 +9850,10 @@ function costruisciRiassuntoPaziente(p){
 
   if(visite.length){
     const ultima=visite[visite.length-1];
-    const TIPO_LABEL_VISITA={gyno:'visita ginecologica',ob:'visita ostetrica',eco:'ecografia',gen:'visita',pr:'visita proctologica'};
+    const TIPO_LABEL_VISITA={gyno:'visita ginecologica',ob:'visita ostetrica',eco:'ecografia',gen:'visita',pr:'visita proctologica',ped:'visita ginecologica pediatrica'};
     const dettagli=[];
-    if(ultima.tipo==='gyno'){
-      const g=ultima.gynoData||{};
+    if(ultima.tipo==='gyno'||ultima.tipo==='ped'){
+      const g=(ultima.tipo==='ped'?ultima.pedData:ultima.gynoData)||{};
       if(g.motivo && g.motivo.trim()) dettagli.push(g.motivo.trim());
       if(g.conclusioni && g.conclusioni.trim()) dettagli.push(g.conclusioni.trim());
     } else if(ultima.tipo==='ob'){
@@ -9695,7 +10080,7 @@ async function eliminaPaziente(){
 // ── RICERCA NEL CONTENUTO DELLE VISITE ──
 // Cerca in tutti i campi del referto di ogni visita (stessa fonte della stampa,
 // getRefertoSezioni) e mostra paziente, data, tipo e il passaggio trovato.
-const _TIPO_VISITA_NOME={gyno:'Visita ginecologica', ob:'Visita ostetrica', eco:'Ecografia ostetrica', gen:'Visita', pr:'Visita proctologica'};
+const _TIPO_VISITA_NOME={gyno:'Visita ginecologica', ob:'Visita ostetrica', eco:'Ecografia ostetrica', gen:'Visita', pr:'Visita proctologica', ped:'Visita ginecologica pediatrica'};
 function _testoVisita(v){
   try{ return getRefertoSezioni(v).flatMap(s=>s.rows.filter(r=>r[1]&&String(r[1]).trim()).map(r=>[s.title, r[0], String(r[1])])); }
   catch(e){ return []; }
@@ -9772,7 +10157,7 @@ function apriGiornata(date){
   const tb=document.getElementById('day-detail-tbody'); tb.innerHTML='';
   DB.pazienti.forEach(p=>(p.visite||[]).forEach(v=>{
     if(v.data===date){
-      const icons={'gyno':'🌸','ob':'🤰','eco':'🖥️','gen':'🩺','pr':'🔍'};
+      const icons={'gyno':'🌸','ob':'🤰','eco':'🖥️','gen':'🩺','pr':'🔍','ped':'🎀'};
       tb.innerHTML+=`<tr>
         <td class="td-link" onclick="openPaziente(${p.id})">${p.cognome} ${p.nome}</td>
         <td>${icons[v.tipo]||'🩺'} ${v.tipo?.toUpperCase()}</td>
@@ -10523,8 +10908,8 @@ function startEditor(tipo, vid=null, gravidanzaScelta){
   }
 
   // Mostra/nasconde nav e pannelli in base al tipo
-  const navs={gyno:'editor-nav-gyno',ob:'editor-nav-ob',eco:'editor-nav-eco',gen:'editor-nav-gen',pr:'editor-nav-pr'};
-  const panels={gyno:'gyno-panels',ob:'ob-panels',eco:'eco-panels',gen:'gen-panels',pr:'pr-panels'};
+  const navs={gyno:'editor-nav-gyno',ob:'editor-nav-ob',eco:'editor-nav-eco',gen:'editor-nav-gen',pr:'editor-nav-pr',ped:'editor-nav-ped'};
+  const panels={gyno:'gyno-panels',ob:'ob-panels',eco:'eco-panels',gen:'gen-panels',pr:'pr-panels',ped:'ped-panels'};
   Object.values(navs).forEach(id=>document.getElementById(id).style.display='none');
   Object.values(panels).forEach(id=>document.getElementById(id).style.display='none');
   document.getElementById(navs[tipo]).style.display='flex';
@@ -10535,7 +10920,8 @@ function startEditor(tipo, vid=null, gravidanzaScelta){
     ob:{badge:'🤰 OSTETRICA',label:'Visita Ostetrica',firstTab:'ob-anamnesi'},
     eco:{badge:'🖥️ ECOGRAFIA OSTETRICA',label:'Ecografia Ostetrica',firstTab:'ec-dati'},
     gen:{badge:'🩺 VISITA',label:'Visita',firstTab:'gn-1'},
-    pr:{badge:'🔍 PROCTOLOGICA',label:'Visita Proctologica',firstTab:'pp-1'}
+    pr:{badge:'🔍 PROCTOLOGICA',label:'Visita Proctologica',firstTab:'pp-1'},
+    ped:{badge:'🎀 GINECOLOGICA PEDIATRICA',label:'Visita Ginecologica Pediatrica',firstTab:'pd-acc'}
   }[tipo];
   document.getElementById('editor-type-badge').textContent=meta.badge;
   document.getElementById('editor-title').textContent=`${meta.label} – ${DB.pazienti.find(x=>x.id===curPaz)?.cognome||''}`;
@@ -10550,6 +10936,7 @@ function startEditor(tipo, vid=null, gravidanzaScelta){
   }
 
   if(tipo==='gen'){ initGenSelects(); if(!vid) riportaDatiGen(); calcBMIGen(); }
+  if(tipo==='ped'){ initPedSelects(); if(!vid){ riportaDatiPed(); if(!_pedVal('sonda')) _pedEl('sonda').value='TA'; } }
   if(tipo==='pr'){ initProctSelects(); if(!vid) riportaDatiProct(); calcBMIProct(); calcScoreProct(); }
   // Gravidanza: solo per nuove visite ostetriche/eco (in modifica la gravidanza è già fissata)
   if(!vid && (tipo==='ob'||tipo==='eco')){
@@ -10572,6 +10959,7 @@ function startEditor(tipo, vid=null, gravidanzaScelta){
   // data della visita (anche se nella visita precedente era diversa).
   if(!vid) aggiornaEtaEditor();
   if(tipo==='eco' && typeof riportaDatiEco==='function') riportaDatiEco(!vid);
+  if(tipo==='ped'){ pedRicalcola(); pedAggiornaConsensoInfo(); }
   }catch(e){
     console.error('[DEBUG startEditor] Errore con tipo=',tipo,'vid=',vid,':',e);
     alert('Errore apertura editor ('+tipo+'): '+e.message);
@@ -10657,7 +11045,7 @@ async function bozzaSalva(){
   const chiave=_bozzaChiave();
   if(!chiave || !_bozzaEditorAperto() || _editorPazId==null) return;
   try{
-    const dati = curMode==='ob' ? getObData() : curMode==='eco' ? getEcoData() : curMode==='gen' ? getGenData() : curMode==='pr' ? getProctData() : getGynoData();
+    const dati = curMode==='ob' ? getObData() : curMode==='eco' ? getEcoData() : curMode==='gen' ? getGenData() : curMode==='pr' ? getProctData() : curMode==='ped' ? getPedData() : getGynoData();
     const b={ pazId:_editorPazId, tipo:curMode, vid:curVisita||null, dataVisita:dataVisitaEditor()||null, gravidanzaId:curGravidanzaId||null, dati, quando:new Date().toISOString() };
     await GS_STORAGE.archivio.scrivi(chiave, JSON.stringify(b));
     if(!_bozzaEditorAperto()){ GS_STORAGE.archivio.scrivi(chiave,'').catch(()=>{}); return; } // salvata o annullata nel frattempo
@@ -10692,6 +11080,7 @@ async function bozzaControlla(){
   else if(b.tipo==='eco'){ setEcoData(b.dati); if(b.gravidanzaId) curGravidanzaId=b.gravidanzaId; }
   else if(b.tipo==='gen') setGenData(b.dati);
   else if(b.tipo==='pr') setProctData(b.dati);
+  else if(b.tipo==='ped') setPedData(b.dati);
   else { initGynoSelects(); setGynoData(b.dati); }
   const dataEl=document.getElementById('editor-data-visita');
   if(dataEl && b.dataVisita && b.dataVisita<=gsOggi()){ dataEl.value=b.dataVisita; dataEl.dispatchEvent(new Event('change')); }
@@ -11077,7 +11466,7 @@ function creaPromemoriaDaProssimoControllo(p, v, testoProssimo){
   // Visite dello storico (inserite con data passata): il «prossimo controllo»
   // è già passato, non deve diventare un promemoria scaduto.
   if(dataPromemoria<gsOggi()) return;
-  const TIPO_LABEL={gyno:'Visita Ginecologica',ob:'Visita Ostetrica',eco:'Ecografia Ostetrica',gen:'Visita',pr:'Visita Proctologica'};
+  const TIPO_LABEL={gyno:'Visita Ginecologica',ob:'Visita Ostetrica',eco:'Ecografia Ostetrica',gen:'Visita',pr:'Visita Proctologica',ped:'Visita Ginecologica Pediatrica'};
   p.alerts.push({
     id:Date.now()+1,
     data:dataPromemoria,
@@ -11111,17 +11500,18 @@ function salvaVisita(){
   else if(curMode==='eco'){ v.ecoData=getEcoData(); v.gravidanzaId=curGravidanzaId; }
   else if(curMode==='gen') v.genData=getGenData();
   else if(curMode==='pr') v.prData=getProctData();
+  else if(curMode==='ped') v.pedData=getPedData();
   else v.gynoData=getGynoData();
 
   const eraNuova=!curVisita;
   if(curVisita) p.visite[p.visite.findIndex(x=>x.id===curVisita)]=v;
   else p.visite.push(v);
 
-  const TIPO_VISITA_LABEL={ob:'ostetrica',eco:'ecografica',gyno:'ginecologica',gen:'',pr:'proctologica'};
+  const TIPO_VISITA_LABEL={ob:'ostetrica',eco:'ecografica',gyno:'ginecologica',gen:'',pr:'proctologica',ped:'ginecologica pediatrica'};
   registraLog('visita',`Visita ${TIPO_VISITA_LABEL[curMode]??curMode} ${eraNuova?'salvata':'modificata'}`.replace('  ',' '));
 
   // Promemoria automatico dal campo "prossimo controllo", se contiene una data riconoscibile
-  const testoProssimo=curMode==='ob'?v.obData.prossimo:curMode==='eco'?v.ecoData.prossimo:curMode==='gen'?v.genData.prossimo:curMode==='pr'?v.prData.prossimi:v.gynoData.prossimi;
+  const testoProssimo=curMode==='ob'?v.obData.prossimo:curMode==='eco'?v.ecoData.prossimo:curMode==='gen'?v.genData.prossimo:curMode==='pr'?v.prData.prossimi:curMode==='ped'?v.pedData.prossimi:v.gynoData.prossimi;
   creaPromemoriaDaProssimoControllo(p, v, testoProssimo);
 
   salvaDB();
@@ -11562,6 +11952,7 @@ function loadVisita(vid){
   else if(v.tipo==='eco'){ setEcoData(v.ecoData); curGravidanzaId=v.gravidanzaId||null; }
   else if(v.tipo==='gen'){ setGenData(v.genData); }
   else if(v.tipo==='pr'){ setProctData(v.prData); }
+  else if(v.tipo==='ped'){ setPedData(v.pedData); }
   else { initGynoSelects(); if(v.gynoData) setGynoData(v.gynoData); }
 }
 
@@ -11576,7 +11967,8 @@ function renderVisiteList(p){
     ob:{icon:'🤰',label:'VISITA OSTETRICA'},
     eco:{icon:'🖥️',label:'ECOGRAFIA OSTETRICA'},
     gen:{icon:'🩺',label:'VISITA'},
-    pr:{icon:'🔍',label:'PROCTOLOGICA'}
+    pr:{icon:'🔍',label:'PROCTOLOGICA'},
+    ped:{icon:'🎀',label:'VISITA GINECOLOGICA PEDIATRICA'}
   };
 
   p.visite.sort((a,b)=>new Date(b.data)-new Date(a.data)).forEach(v=>{
@@ -11587,6 +11979,7 @@ function renderVisiteList(p){
     else if(tipo==='eco'){ const d=v.ecoData||{}; conclShort=d.diagnosi||'–'; terapia=d.terapia||''; }
     else if(tipo==='gen'){ const d=v.genData||{}; conclShort=d.diagnosi||d.motivo||'–'; terapia=d.terapia||''; }
     else if(tipo==='pr'){ const d=v.prData||{}; conclShort=d.conclusioni||d.motivo||'–'; terapia=d.terapia||''; }
+    else if(tipo==='ped'){ const d=v.pedData||{}; conclShort=d.conclusioni||d.motivo||'–'; terapia=d.terapia||''; }
     else { const d=v.gynoData||{}; conclShort=d.conclusioni||d.motivo||'–'; terapia=d.terapia||''; }
     if(conclShort.length>80) conclShort=conclShort.slice(0,80)+'…';
     const haTerapia=terapia&&terapia.trim().length>0;
@@ -11637,6 +12030,7 @@ function terapiaDiVisita(v){
   if(v.tipo==='eco') return (v.ecoData||{}).terapia||'';
   if(v.tipo==='gen') return (v.genData||{}).terapia||'';
   if(v.tipo==='pr') return (v.prData||{}).terapia||'';
+  if(v.tipo==='ped') return (v.pedData||{}).terapia||'';
   return (v.gynoData||{}).terapia||'';
 }
 
@@ -11646,7 +12040,7 @@ function terapiaDiVisita(v){
 function renderFarmaciAttuali(p){
   const box=document.getElementById('farmaci-attuali-box');
   if(!box)return;
-  const TIPO_ICON={gyno:'🌸',ob:'🤰',eco:'🖥️',gen:'🩺',pr:'🔍'};
+  const TIPO_ICON={gyno:'🌸',ob:'🤰',eco:'🖥️',gen:'🩺',pr:'🔍',ped:'🎀'};
   if(!p.farmaciManuali) p.farmaciManuali=[];
 
   const conTerapia=(p.visite||[])
@@ -11756,7 +12150,7 @@ function riportaFarmaciAttualiInTerapia(tipo){
   if(!p || !p.farmaciManuali)return;
   const daRiportare=p.farmaciManuali.filter(f=>f.inTerapiaVisite);
   if(!daRiportare.length)return;
-  const campo={ob:'ob-terapia',eco:'ec-terapia',gyno:'gd-terapia',gen:'gn-terapia',pr:'pr-terapia'}[tipo];
+  const campo={ob:'ob-terapia',eco:'ec-terapia',gyno:'gd-terapia',gen:'gn-terapia',pr:'pr-terapia',ped:'pd-terapia'}[tipo];
   const el=campo && document.getElementById(campo);
   if(!el || el.value.trim())return; // non sovrascrive se già valorizzato
   el.value=daRiportare.map(f=>`${f.farmaco}${f.dosaggio?' ('+f.dosaggio+')':''}${f.note?' — '+f.note:''}`).join('\n');
@@ -11975,7 +12369,7 @@ function terapiaDaTestoRicetta(testo){
 }
 
 function _setTerapiaDiVisita(v, terapia){
-  const k={ob:'obData',eco:'ecoData',gen:'genData',pr:'prData'}[v.tipo]||'gynoData';
+  const k={ob:'obData',eco:'ecoData',gen:'genData',pr:'prData',ped:'pedData'}[v.tipo]||'gynoData';
   if(!v[k]) v[k]={};
   v[k].terapia=terapia;
 }
@@ -12334,6 +12728,530 @@ const CONSENSO_TIPI_VISITA = {
   gen: ['Consenso informato alla visita specialistica','Consenso informato a procedura / esame strumentale'],
   pr: ['Visita proctologica','Anoscopia e rettoscopia','Legatura elastica delle emorroidi','Ecografia endoanale']
 };
+
+// ═══════════════════════════════════════════════════
+//  VISITA GINECOLOGICA PEDIATRICA E DELL'ADOLESCENZA (app 1.9.5)
+// ═══════════════════════════════════════════════════
+// Richiesta di Cristina (5/12/2026): minorenni inviate dal pediatra o dal
+// genitore (menarca, problemi del ciclo). Stessa struttura della visita
+// ginecologica, ma: accompagnatore che richiede l'esame e firma il consenso,
+// anamnesi pediatrico-adolescenziale, niente speculum né bimanuale, ecografia
+// pelvica transaddominale con valori di riferimento per stadio puberale ed
+// esami consigliati in base al sospetto clinico. Dati in v.pedData (tipo 'ped').
+const PED_FIELDS=[
+  // Accompagnatore e richiesta
+  'acc-chi','acc-nome','acc-doc','acc-tel','presenza','richiedente','inviante','quesito',
+  // Anamnesi
+  'eta','altezza','peso','bmi','percentili','pa','scuola','nascita-eg','nascita-peso','nascita-note',
+  'telarca','pubarca','menarca','um','crescita','menarca-fam',
+  'ciclo-intervallo','ciclo-durata','ciclo-andamento','pbac','ciclo-quantita','ciclo-extra','dismenorrea','dismenorrea-vas','spm',
+  'acne','irsutismo','cute','galattorrea','cefalea','emorragica',
+  'patologie','farmaci','allergie','chirurgia','vaccini',
+  'sport','alimentazione','umore','abitudini','sessualita','contraccezione','familiarita',
+  // Motivo
+  'motivo','sint-dolore','sint-perdite','sint-prurito','sint-urinari','sint-alvo',
+  // Esame obiettivo
+  'esame-generale','tanner-b','tanner-ph','genitali','prelievi',
+  // Ecografia
+  'ecografo','sonda','vescica','limitanti','stadio',
+  'ut-lung','ut-ap','ut-collo','ut-trasv','ut-vol','ut-rapporto','ut-forma','ut-pos','endo','endo-aspetto','cavita','vagina',
+  'ovdx-diam','ovdx-vol','ovdx-foll','ovdx-fmax','ovdx-aspetto','ovdx-note',
+  'ovsx-diam','ovsx-vol','ovsx-foll','ovsx-fmax','ovsx-aspetto','ovsx-note',
+  'douglas','eco-altro','ecografia',
+  // Esami e conclusioni
+  'sospetti','esami-richiesti','conclusioni','terapia','note-pediatra','prossimi',
+  'consenso-visita'];
+const PED_CHECK=['consenso-gen','assenso','informativa-chk'];
+const PED_CAMPI_RIPORTATI=['altezza','nascita-eg','nascita-peso','nascita-note','telarca','pubarca','menarca','menarca-fam',
+  'patologie','farmaci','allergie','chirurgia','vaccini','familiarita','emorragica','acc-chi','acc-nome','acc-doc','acc-tel','richiedente','inviante','ecografo'];
+
+// ── Valori di riferimento per stadio (ecografia pelvica transaddominale) ──
+// Misure in mm, volumi in mL (ellissoide: L × AP × T × 0,523).
+// [min, max] = intervallo atteso; oltre = fuori dall'atteso per lo stadio.
+const PED_RIF={
+  neonatale:{nome:'Neonatale (primi 3 mesi)',
+    utLung:[30,45], utVol:[0.8,4], rapporto:[0.5,1.2], endo:[0,3], ovVol:[0.3,3.6], fmax:[0,20],
+    testo:{utero:'3-4,5 cm, collo prevalente sul corpo (forma «a spatola») per lo stimolo degli ormoni materni',
+      endo:'spesso visibile come rima ecogena; possibile minima falda fluida',
+      ovaio:'circa 1 mL (fino a 3,6 mL)',
+      foll:'follicoli e piccole cisti frequenti; le cisti < 2 cm regrediscono di solito spontaneamente'}},
+  prepuberale:{nome:'Prepuberale (Tanner B1)',
+    utLung:[20,40], utVol:[0.5,2.5], rapporto:[0.6,1.1], endo:[0,0], ovVol:[0.3,1.5], fmax:[0,9],
+    testo:{utero:'2-4 cm, tubulare (corpo ≈ collo, rapporto ≤ 1), volume < 2,5 mL',
+      endo:'non visibile: una rima endometriale visibile ha alta specificità per stimolo estrogenico',
+      ovaio:'< 1,5 mL (sopra 1,5-3 mL sospetta attivazione)',
+      foll:'microfollicoli < 4 mm e pochi follicoli < 9 mm sono normali; cisti > 2 cm da valutare'}},
+  puberale:{nome:'Puberale, prima del menarca (Tanner B2-B4)',
+    utLung:[35,60], utVol:[2.5,15], rapporto:[1,2], endo:[1,6], ovVol:[1.5,6], fmax:[0,20],
+    testo:{utero:'3,5-6 cm, il corpo cresce più del collo (rapporto 1-2, forma «a pera» iniziale), volume 2,5-15 mL',
+      endo:'compare una rima sottile (1-6 mm)',
+      ovaio:'1,5-6 mL',
+      foll:'quadro multifollicolare (≥ 6 follicoli 4-9 mm) fisiologico; follicoli fino a 15-20 mm possibili'}},
+  postmenarcale:{nome:'Dopo il menarca',
+    utLung:[50,80], utVol:[15,60], rapporto:[1.5,3], endo:[2,14], ovVol:[2.5,10], fmax:[0,25],
+    testo:{utero:'5-8 cm, corpo circa il doppio del collo (rapporto ~2:1), volume 15-60 mL',
+      endo:'varia con il ciclo: 1-4 mm mestruale, 5-10 mm proliferativo, 7-14 mm secretivo',
+      ovaio:'2,5-10 mL (media ~7 mL); > 10 mL aumentato',
+      foll:'follicolo dominante fino a 20-25 mm; cisti funzionale se > 30 mm'}}
+};
+const PED_BIBLIOGRAFIA=[
+  'Garel L. et al. US of the pediatric female pelvis: a clinical perspective. RadioGraphics 2001;21:1393-1407.',
+  'Herter L.D. et al. Ovarian and uterine sonography in healthy girls between 1 and 13 years old: correlation of findings with age and pubertal status. AJR 2002;178:1531-36.',
+  'Bertoncello F.Z. et al. Correlation of pelvic ultrasonography with pubertal development in girls. Rev Bras Ginecol Obstet 2024;46:e-rbgo11 (cut-off puberali: utero ≥ 3,5 cm e ≥ 2,45 mL, ovaio ≥ 1,48 mL, endometrio misurabile).',
+  'Smets A.M. et al. Abdominal imaging in precocious puberty in girls: can imaging determine onset of puberty? Pediatr Radiol 2024 (cut-off in letteratura: utero 2,2-4 cm e 1-4 mL, ovaio 1-3,5 mL, rapporto corpo/collo > 1).',
+  'Badouraki M. et al. Evaluation of pelvic ultrasonography in the diagnosis and differentiation of various forms of sexual precocity in girls. Ultrasound Obstet Gynecol 2008;32:819-27.',
+  'Teede H.J. et al. International evidence-based guideline for the assessment and management of PCOS 2023: nelle adolescenti (entro 8 anni dal menarca) ecografia e AMH NON si usano per la diagnosi.',
+  'ACOG Committee Opinion 651 (riconfermata). Menstruation in girls and adolescents: using the menstrual cycle as a vital sign.',
+  'ACOG Committee Opinion 785. Screening and management of bleeding disorders in adolescents with heavy menstrual bleeding.'
+];
+
+// ── Esami consigliati per sospetto clinico ──
+const PED_ESAMI=[
+  {id:'hmb', nome:'Mestruazioni abbondanti', esami:[
+    'Emocromo con formula, sideremia, ferritina, transferrina',
+    'PT, aPTT, fibrinogeno, gruppo sanguigno',
+    'Screening malattia di von Willebrand: VWF:Ag, attività VWF (VWF:RCo o GPIbM), fattore VIII (lontano da terapie estrogeniche)',
+    'TSH, fT4',
+    'β-hCG se attività sessuale'],
+    nota:'Fino al 20% delle adolescenti con flusso abbondante ha una coagulopatia (ACOG 785): se la storia emorragica è positiva, consulenza ematologica.'},
+  {id:'amen1', nome:'Amenorrea primaria / ritardo puberale', esami:[
+    'β-hCG',
+    'FSH, LH, 17β-estradiolo, prolattina, TSH, fT4',
+    'Emocromo, VES/PCR, anticorpi anti-transglutaminasi IgA con IgA totali (celiachia)',
+    'Età ossea (RX mano-polso sinistro)',
+    'Se FSH elevato: cariotipo (sindrome di Turner)',
+    'Se utero non visualizzato: cariotipo, testosterone totale, RM pelvica, ecografia renale',
+    'Se FSH/LH bassi: RM encefalo-ipofisi, valutazione dell\'olfatto'],
+    nota:'Da valutare se non c\'è menarca a 15 anni, o dopo 3 anni dal telarca, o se manca il telarca a 13 anni (ACOG 651).'},
+  {id:'amen2', nome:'Amenorrea secondaria / oligomenorrea', esami:[
+    'β-hCG',
+    'FSH, LH, 17β-estradiolo, prolattina, TSH, fT4',
+    'Testosterone totale, SHBG, DHEA-S, androstenedione, 17-OH-progesterone (fase follicolare precoce, ore 8)',
+    'Se magrezza / sport intenso / disturbi alimentari: emocromo, elettroliti, vitamina D, MOC-DXA se amenorrea > 6-12 mesi'],
+    nota:'Nei primi anni dopo il menarca l\'irregolarità è frequente; cicli > 90 giorni o amenorrea > 3 mesi vanno comunque indagati.'},
+  {id:'pcos', nome:'Iperandrogenismo / sospetta PCOS', esami:[
+    'Testosterone totale (preferibilmente LC-MS/MS), SHBG, indice di androgeni liberi (FAI)',
+    'DHEA-S, androstenedione',
+    '17-OH-progesterone in fase follicolare precoce, ore 8 (iperplasia surrenalica non classica)',
+    'Prolattina, TSH',
+    'Glicemia e insulina a digiuno (HOMA-IR); curva da carico di glucosio 75 g se sovrappeso',
+    'Profilo lipidico'],
+    nota:'Nelle adolescenti la diagnosi di PCOS richiede cicli irregolari E iperandrogenismo; ecografia e AMH non si usano entro 8 anni dal menarca (linee guida PCOS 2023).'},
+  {id:'pp', nome:'Sospetta pubertà precoce', esami:[
+    'LH (metodo ultrasensibile), FSH, 17β-estradiolo basali',
+    'Test di stimolo con GnRH/LHRH (picco LH > 5 UI/L = forma centrale)',
+    'Età ossea (RX mano-polso sinistro)',
+    'TSH, fT4',
+    'Se pubarca/segni androgenici: 17-OH-progesterone, DHEA-S, testosterone',
+    'Se forma centrale: RM encefalo-ipofisi; invio all\'endocrinologo pediatra'],
+    nota:'Telarca prima degli 8 anni o menarca prima dei 10 anni.'},
+  {id:'dolore', nome:'Dolore pelvico acuto', esami:[
+    'β-hCG',
+    'Emocromo, PCR',
+    'Esame urine e urinocoltura',
+    'Ecografia con Doppler degli annessi (sospetta torsione = urgenza chirurgica)',
+    'Valutazione chirurgica pediatrica'],
+    nota:'Un Doppler normale non esclude la torsione: conta il quadro clinico e l\'ovaio aumentato di volume.'},
+  {id:'dismen', nome:'Dismenorrea severa / sospetta endometriosi o malformazione ostruttiva', esami:[
+    'Emocromo, esame urine',
+    'RM pelvica se dolore resistente ai FANS e alla terapia ormonale o sospetta malformazione (es. emivagina cieca, corno rudimentale)',
+    'Ecografia renale (le malformazioni mülleriane si associano spesso ad anomalie renali)'],
+    nota:'Il CA-125 non è utile per la diagnosi di endometriosi.'},
+  {id:'massa', nome:'Cisti / massa annessiale complessa', esami:[
+    'β-hCG, alfa-fetoproteina (AFP), LDH',
+    'CA-125, inibina B, CEA, CA 19-9',
+    'Estradiolo e testosterone se segni ormonali',
+    'RM pelvica; se componente solida invio a centro di oncologia pediatrica'],
+    nota:'Le cisti funzionali anecogene < 5 cm si ricontrollano dopo 6-8 settimane.'},
+  {id:'vulvo', nome:'Vulvovaginite / perdite', esami:[
+    'Tampone vulvare/vaginale esterno per esame colturale (comprende Streptococcus pyogenes, Haemophilus, Staphylococcus aureus, miceti)',
+    'Scotch test per ossiuri (Enterobius vermicularis)',
+    'Esame urine e urinocoltura'],
+    nota:'Perdite ematiche o maleodoranti persistenti: escludere corpo estraneo vaginale.'},
+  {id:'sex', nome:'Attività sessuale / infezioni sessualmente trasmesse', esami:[
+    'β-hCG',
+    'Test molecolare (NAAT) per Chlamydia trachomatis e Neisseria gonorrhoeae su urine di primo getto o tampone vaginale autoprelevato',
+    'HIV, sifilide (TPHA/VDRL), HBsAg, anti-HCV',
+    'Verifica della vaccinazione HPV e counselling sulla contraccezione'],
+    nota:''},
+  {id:'dca', nome:'Disturbo alimentare / amenorrea ipotalamica', esami:[
+    'Emocromo, elettroliti, glicemia, funzionalità epatica e renale',
+    'TSH, fT4, FSH, LH, 17β-estradiolo, prolattina',
+    'Vitamina D, MOC-DXA se amenorrea > 6-12 mesi',
+    'ECG; invio a un centro per i disturbi alimentari'],
+    nota:''}
+];
+
+Object.assign(GD, {
+  pedMotivo:{
+    "Prima visita dopo il menarca":"Prima visita ginecologica dopo il menarca, su richiesta del pediatra/genitore.",
+    "Cicli irregolari":"Riferiti cicli mestruali irregolari.",
+    "Mestruazioni abbondanti":"Riferite mestruazioni abbondanti.",
+    "Dismenorrea":"Riferita dismenorrea.",
+    "Amenorrea primaria":"Mancata comparsa del menarca.",
+    "Amenorrea secondaria":"Assenza delle mestruazioni da ___ mesi.",
+    "Sospetta pubertà precoce":"Comparsa di segni puberali (telarca/pubarca) in età precoce.",
+    "Ritardo puberale":"Ritardo nella comparsa dei caratteri sessuali secondari.",
+    "Acne / irsutismo":"Riferiti acne e/o eccesso di peluria.",
+    "Perdite / vulvovaginite":"Riferite perdite vaginali e/o fastidio vulvare.",
+    "Dolore pelvico":"Riferito dolore pelvico.",
+    "Cisti ovarica nota":"Controllo di cisti ovarica riscontrata in precedenza.",
+    "Controllo":"Visita di controllo."
+  },
+  pedEsameGenerale:{
+    "Buone condizioni":"Buone condizioni generali. Addome trattabile, non dolente, organi ipocondriaci nei limiti.",
+    "Caratteri sessuali adeguati":"Caratteri sessuali secondari adeguati all'età."
+  },
+  pedGenitali:{
+    "NORMALI":"Genitali esterni normoconformati per l'età. Imene integro, anulare/semilunare, pervio. Non segni di flogosi vulvare. Non perdite patologiche.",
+    "IMENE IMPERFORATO":"Imene imperforato, bombato per raccolta retrostante (sospetto ematocolpo).",
+    "SINECHIE":"Sinechie (aderenze) delle piccole labbra.",
+    "VULVOVAGINITE":"Vulva arrossata ed edematosa con perdite ___: quadro di vulvovaginite.",
+    "LICHEN SCLEROSUS":"Cute vulvare e perianale biancastra, assottigliata, con aspetto «a otto» (sospetto lichen sclerosus).",
+    "CLITOROMEGALIA":"Clitoride di dimensioni aumentate (indice clitorideo ___ mm²)."
+  },
+  pedEcografia:{
+    "PREPUBERALE NORMALE":"Ecografia pelvica transaddominale a vescica repleta. Utero di aspetto prepuberale, tubulare, lunghezza ___ mm, rima endometriale non visibile. Ovaie di dimensioni nei limiti per l'età con alcuni microfollicoli. Douglas libero.",
+    "PUBERALE NORMALE":"Ecografia pelvica transaddominale a vescica repleta. Utero in evoluzione puberale, a pera, lunghezza ___ mm, rapporto corpo/collo > 1, rima endometriale sottile. Ovaie multifollicolari, di volume adeguato allo stadio puberale. Douglas libero.",
+    "POSTMENARCALE NORMALE":"Ecografia pelvica transaddominale a vescica repleta. Utero antiverso di morfologia e dimensioni adulte, endometrio regolare per la fase del ciclo. Ovaie di volume nella norma con follicoli in evoluzione. Douglas libero."
+  },
+  pedConclusioni:{
+    "Quadro nella norma":"Quadro ginecologico ed ecografico nella norma per l'età e lo stadio puberale.",
+    "Irregolarità fisiologica":"Irregolarità mestruale compatibile con l'immaturità dell'asse ipotalamo-ipofisi-ovaio dei primi anni dopo il menarca.",
+    "Da approfondire":"Si consigliano gli accertamenti indicati e la rivalutazione con gli esiti."
+  },
+  pedEsamiRichiesti:{
+    "Diario mestruale":"Diario mestruale (date, durata, quantità del flusso con pictogramma PBAC) da portare al prossimo controllo."
+  },
+  pedTerapia:{
+    "FANS per dismenorrea":"Ibuprofene 400 mg (o dose per il peso) ogni 8 ore ai pasti, iniziando al primo segno del ciclo, per 2-3 giorni.",
+    "Ferro":"Integrazione di ferro per os secondo i valori di ferritina."
+  },
+  pedFamiliarita:["Nega","PCOS","Endometriosi","Malattie della coagulazione","Pubertà precoce","Pubertà tardiva","Tumori di ovaio/mammella","Diabete","Patologie tiroidee","Celiachia"],
+  pedEmorragica:["Nega sanguinamenti anomali","Epistassi frequenti o prolungate","Ecchimosi facili","Gengivorragie","Sanguinamento prolungato dopo estrazioni dentarie o interventi","Flusso abbondante fin dal menarca","Anemia sideropenica"]
+});
+if(GS_MODELLO==='gineco') FRASI_CATEGORIE.push(
+  {id:'pedMotivo', el:'pd-motivo-btns', nome:'Motivo della visita', gruppo:'Visita ginecologica pediatrica', tipo:'frasi', modello:'gineco'},
+  {id:'pedEsameGenerale', el:'pd-esame-generale-btns', nome:'Esame obiettivo generale', gruppo:'Visita ginecologica pediatrica', tipo:'frasi', modello:'gineco'},
+  {id:'pedGenitali', el:'pd-genitali-sel', nome:'Genitali esterni (testi standard)', gruppo:'Visita ginecologica pediatrica', tipo:'modelli', modello:'gineco'},
+  {id:'pedEcografia', el:'pd-eco-sel', nome:'Referto ecografico (testi standard)', gruppo:'Visita ginecologica pediatrica', tipo:'modelli', modello:'gineco'},
+  {id:'pedConclusioni', el:'pd-conclusioni-btns', nome:'Conclusioni', gruppo:'Visita ginecologica pediatrica', tipo:'frasi', modello:'gineco'},
+  {id:'pedEsamiRichiesti', el:'pd-esami-richiesti-btns', nome:'Esami richiesti', gruppo:'Visita ginecologica pediatrica', tipo:'frasi', modello:'gineco'},
+  {id:'pedTerapia', el:'pd-terapia-btns', nome:'Terapia', gruppo:'Visita ginecologica pediatrica', tipo:'frasi', modello:'gineco'},
+  {id:'pedFamiliarita', el:'pd-famil-btns', nome:'Familiarità (pulsanti)', gruppo:'Visita ginecologica pediatrica', tipo:'elenco', modello:'gineco'},
+  {id:'pedEmorragica', el:'pd-emorragica-btns', nome:'Storia emorragica (pulsanti)', gruppo:'Visita ginecologica pediatrica', tipo:'elenco', modello:'gineco'}
+);
+
+// Consenso dedicato: quello della visita ginecologica cita speculum e bimanuale.
+const CONSENSO_PED={ titolo:'Visita ginecologica pediatrica e dell\'adolescenza', testo:"Io sottoscritto/a {{NOME}}, in qualità di genitore/tutore legale della minore indicata, richiedo la visita ginecologica pediatrica e dichiaro di essere stato/a adeguatamente informato/a dal medico sulle sue finalità e modalità: raccolta dell'anamnesi, esame obiettivo generale, valutazione dello sviluppo puberale, sola ispezione dei genitali esterni (senza visita con speculum né esplorazione vaginale), ecografia pelvica per via transaddominale a vescica piena, eventuali tamponi vulvari esterni. L'ecografia non utilizza radiazioni ed è indolore. La visita si svolge alla mia presenza; una parte del colloquio può svolgersi in privato con la minore, nel rispetto della sua riservatezza. La minore è stata informata con parole adatte alla sua età e acconsente. Ho potuto porre domande e ho ricevuto risposte esaurienti. Acconsento liberamente all'esecuzione della visita e dell'ecografia." };
+CONSENSO_TIPI_VISITA.ped=[CONSENSO_PED.titolo,'Ecografia ginecologica'];
+// Libreria consensi per un tipo di visita: per la pediatrica aggiunge il
+// modulo dedicato se lo studio non ne ha uno con lo stesso titolo.
+function _consensiPerTipo(tipo){
+  const arr=getConsensi();
+  if(tipo==='ped' && !arr.some(c=>c.titolo===CONSENSO_PED.titolo)) arr.unshift({...CONSENSO_PED});
+  return arr;
+}
+
+const _pedNum=v=>{ const n=parseFloat(String(v==null?'':v).replace(',','.')); return isNaN(n)?null:n; };
+const _pedFmt=(n,d=1)=>n==null?'':String(+n.toFixed(d)).replace('.',',');
+const _pedEl=id=>document.getElementById('pd-'+id);
+const _pedVal=id=>(_pedEl(id)?.value||'').trim();
+function _pedDiametri(s){
+  const m=String(s||'').replace(/,/g,'.').match(/\d+(?:\.\d+)?/g);
+  return m && m.length>=3 ? m.slice(0,3).map(Number) : null;
+}
+function _pedVolume(a,b,c){ return (a&&b&&c) ? a*b*c*0.523/1000 : null; }
+
+function initPedSelects(){
+  fillGDSelect('pd-genitali-sel', Object.keys(GD.pedGenitali));
+  fillGDSelect('pd-eco-sel', Object.keys(GD.pedEcografia));
+  fillGDMacro('pd-motivo-btns', GD.pedMotivo, 'pd-motivo');
+  fillGDMacro('pd-esame-generale-btns', GD.pedEsameGenerale, 'pd-esame-generale');
+  fillGDMacro('pd-conclusioni-btns', GD.pedConclusioni, 'pd-conclusioni');
+  fillGDMacro('pd-esami-richiesti-btns', GD.pedEsamiRichiesti, 'pd-esami-richiesti');
+  fillGDMacro('pd-terapia-btns', GD.pedTerapia, 'pd-terapia');
+  _pedPulsanti('pd-famil-btns', GD.pedFamiliarita, 'pd-familiarita');
+  _pedPulsanti('pd-emorragica-btns', GD.pedEmorragica, 'pd-emorragica');
+  const lista=document.getElementById('pd-sospetti-lista');
+  if(lista) lista.innerHTML=PED_ESAMI.map(s=>`<label style="display:flex;gap:8px;align-items:flex-start;cursor:pointer;padding:8px 10px;border:1px solid var(--separator);border-radius:8px;font-size:.84rem"><input type="checkbox" class="pd-sosp" value="${s.id}" onchange="pedAggiornaSospetti()" style="width:16px;height:16px;margin-top:1px;flex-shrink:0">${_escHtml(s.nome)}</label>`).join('');
+  pedRenderRiferimenti();
+}
+// Pulsanti che aggiungono/tolgono una voce in un campo di testo (come la familiarità)
+function _pedPulsanti(contId, voci, taId){
+  const c=document.getElementById(contId); if(!c) return;
+  c.innerHTML='';
+  const ta=document.getElementById(taId);
+  (voci||[]).forEach(v=>{
+    const b=document.createElement('button');
+    b.type='button'; b.className='macro-btn'; b.textContent=v;
+    if(ta && ta.value.split(',').map(s=>s.trim()).includes(v)) b.classList.add('active');
+    b.onclick=()=>{
+      b.classList.toggle('active');
+      if(b.classList.contains('active')) ta.value+=(ta.value?', ':'')+v;
+      else ta.value=ta.value.split(',').map(s=>s.trim()).filter(s=>s!==v).join(', ');
+      if(typeof bozzaTocca==='function') bozzaTocca();
+    };
+    c.appendChild(b);
+  });
+}
+function getPedData(){
+  const d={};
+  PED_FIELDS.forEach(f=>{ const el=_pedEl(f); if(el) d[f]=el.value; });
+  d['consenso-gen']=!!_pedEl('consenso-gen')?.checked;
+  d.assenso=!!_pedEl('assenso')?.checked;
+  d.informativa=!!_pedEl('informativa-chk')?.checked;
+  return d;
+}
+function setPedData(data){
+  if(!data) return;
+  PED_FIELDS.forEach(f=>{ const el=_pedEl(f); if(el && data[f]!==undefined) el.value=data[f]; });
+  if(data['consenso-gen']!==undefined && _pedEl('consenso-gen')) _pedEl('consenso-gen').checked=!!data['consenso-gen'];
+  if(data.assenso!==undefined && _pedEl('assenso')) _pedEl('assenso').checked=!!data.assenso;
+  if(data.informativa!==undefined && _pedEl('informativa-chk')) _pedEl('informativa-chk').checked=!!data.informativa;
+  initPedSelects();
+  const scelti=String(data.sospetti||'').split(',').filter(Boolean);
+  document.querySelectorAll('.pd-sosp').forEach(x=>{ x.checked=scelti.includes(x.value); });
+  pedAggiornaSospetti();
+  pedRicalcola();
+  pedAggiornaConsensoInfo();
+}
+// Nuova visita: riporta dall'ultima visita pediatrica i dati che non cambiano;
+// se non ce n'è, prende anamnesi e allergie dall'ultima ginecologica.
+function riportaDatiPed(){
+  const p=DB.pazienti.find(x=>x.id===curPaz); if(!p) return;
+  const prec=(p.visite||[]).filter(v=>v.tipo==='ped'&&v.pedData).sort((a,b)=>new Date(b.data)-new Date(a.data));
+  PED_CAMPI_RIPORTATI.forEach(f=>{
+    const el=_pedEl(f); if(!el || el.value) return;
+    for(const v of prec){ const x=v.pedData[f]; if(x && String(x).trim()){ el.value=x; break; } }
+  });
+  if(!prec.length){
+    const g=(p.visite||[]).filter(v=>v.tipo==='gyno'&&v.gynoData).sort((a,b)=>new Date(b.data)-new Date(a.data))[0];
+    if(g){ [['altezza','altezza'],['menarca','menarca'],['allergie','allergie'],['patologie','patologie'],['chirurgia','chirurgia'],['familiarita','familiarita'],['terapie-atto','farmaci']]
+      .forEach(([da,a])=>{ const el=_pedEl(a); if(el && !el.value && g.gynoData[da]) el.value=g.gynoData[da]; }); }
+  }
+}
+function _pedEtaMesi(){
+  const p=DB.pazienti.find(x=>x.id===(_editorPazId!=null?_editorPazId:curPaz));
+  if(!p||!p.nascita) return null;
+  const n=new Date(p.nascita), r=new Date((dataVisitaEditor&&dataVisitaEditor())||gsOggi());
+  if(isNaN(n)||isNaN(r)) return null;
+  return (r.getFullYear()-n.getFullYear())*12+(r.getMonth()-n.getMonth())-(r.getDate()<n.getDate()?1:0);
+}
+function _pedHaMenarca(){
+  const m=_pedVal('menarca').toLowerCase();
+  if(!m || /non|assente|ancora|^no\b|nega/.test(m)) return false;
+  return true;
+}
+// Stadio di riferimento: scelto a mano oppure stimato da età, Tanner e menarca.
+function pedStadio(){
+  const scelto=_pedVal('stadio');
+  if(scelto && PED_RIF[scelto]) return {id:scelto, auto:false};
+  const mesi=_pedEtaMesi();
+  const eta=_pedNum(_pedVal('eta'));
+  const b=_pedVal('tanner-b');
+  if(mesi!=null && mesi<3) return {id:'neonatale', auto:true};
+  if(_pedHaMenarca()) return {id:'postmenarcale', auto:true};
+  if(b==='B1') return {id:'prepuberale', auto:true};
+  if(b) return {id:'puberale', auto:true};
+  if(eta!=null && eta<8) return {id:'prepuberale', auto:true};
+  return {id:'puberale', auto:true};
+}
+function _pedBadge(id, val, range, etichette){
+  const el=document.getElementById('pdb-'+id); if(!el) return null;
+  if(val==null || !range){ el.textContent=''; el.className='pd-badge'; return null; }
+  let stato='ok';
+  if(val<range[0]) stato='basso'; else if(val>range[1]) stato='alto';
+  const e=etichette||{};
+  el.textContent= stato==='ok' ? (e.ok||'✓ nell\'atteso') : stato==='alto' ? (e.alto||'↑ sopra l\'atteso') : (e.basso||'↓ sotto l\'atteso');
+  el.className='pd-badge pd-badge-'+stato;
+  return stato;
+}
+function pedRicalcola(){
+  if(!_pedEl('eta')) return;
+  // BMI
+  const peso=_pedNum(_pedVal('peso')), h=_pedNum(_pedVal('altezza'));
+  _pedEl('bmi').value=(peso>0&&h>0)?_pedFmt(peso/Math.pow(h/100,2)):'';
+  // Utero
+  const L=_pedNum(_pedVal('ut-lung')), AP=_pedNum(_pedVal('ut-ap')), C=_pedNum(_pedVal('ut-collo')), T=_pedNum(_pedVal('ut-trasv'));
+  const utVol=_pedVolume(L,AP,T);
+  _pedEl('ut-vol').value=utVol!=null?_pedFmt(utVol, utVol<10?2:1):'';
+  const rap=(AP&&C)?AP/C:null;
+  _pedEl('ut-rapporto').value=rap!=null?_pedFmt(rap,2):'';
+  // Ovaie
+  const ov={};
+  ['ovdx','ovsx'].forEach(k=>{
+    const d=_pedDiametri(_pedVal(k+'-diam'));
+    const v=d?_pedVolume(d[0],d[1],d[2]):null;
+    ov[k]=v;
+    _pedEl(k+'-vol').value=v!=null?_pedFmt(v,2):'';
+  });
+  // Stadio e confronto con i valori attesi
+  const st=pedStadio(), R=PED_RIF[st.id];
+  const info=document.getElementById('pd-stadio-info');
+  if(info) info.innerHTML=`Confronto con: <b>${_escHtml(R.nome)}</b>${st.auto?' (stimato da età, Tanner e menarca: se serve sceglilo a mano)':''}. Utero ${_escHtml(R.testo.utero)}. Endometrio ${_escHtml(R.testo.endo)}. Ovaio ${_escHtml(R.testo.ovaio)}.`;
+  const avvisi=[];
+  const pre=st.id==='prepuberale';
+  const sAtt={alto:'↑ sopra l\'atteso: possibile stimolo estrogenico'};
+  if(_pedBadge('ut-lung', L, R.utLung, pre?sAtt:null)==='alto' && pre) avvisi.push('Utero più lungo dell\'atteso per una bambina prepubere: possibile attivazione puberale.');
+  if(_pedBadge('ut-vol', utVol, R.utVol, pre?sAtt:null)==='alto' && pre) avvisi.push('Volume uterino > 2,5 mL in fase prepuberale: suggestivo di stimolo estrogenico.');
+  _pedBadge('ut-rapporto', rap, R.rapporto);
+  const endo=_pedNum(_pedVal('endo'));
+  const endoVis=endo!=null && endo>0 || /trilaminare|iperecogeno|mestruale|sottile/.test(_pedVal('endo-aspetto'));
+  if(pre && endoVis){
+    const el=document.getElementById('pdb-endo'); if(el){ el.textContent='↑ visibile: possibile stimolo estrogenico'; el.className='pd-badge pd-badge-alto'; }
+    avvisi.push('Rima endometriale visibile in fase prepuberale: segno con alta specificità di stimolo estrogenico (pubertà precoce).');
+  } else _pedBadge('endo', endo, R.endo);
+  ['ovdx','ovsx'].forEach(k=>{
+    const s=_pedBadge(k+'-vol', ov[k], R.ovVol, pre?sAtt:null);
+    if(s==='alto' && st.id==='postmenarcale') avvisi.push(`Ovaio ${k==='ovdx'?'destro':'sinistro'} > 10 mL. Nelle adolescenti (entro 8 anni dal menarca) volume e numero di follicoli non sono criteri di PCOS.`);
+    else if(s==='alto' && pre) avvisi.push(`Ovaio ${k==='ovdx'?'destro':'sinistro'} > 1,5 mL in fase prepuberale: possibile attivazione puberale.`);
+    const f=_pedNum(_pedVal(k+'-fmax'));
+    const sf=_pedBadge(k+'-fmax', f, R.fmax, {alto:f!=null&&f>=30?'↑ formazione cistica':'↑ sopra l\'atteso'});
+    if(f!=null && f>=50) avvisi.push(`Formazione ovarica ${k==='ovdx'?'destra':'sinistra'} ≥ 5 cm: rischio di torsione, valutare RM e marcatori.`);
+    else if(sf==='alto' && pre && f>=20) avvisi.push(`Cisti ovarica ${k==='ovdx'?'destra':'sinistra'} ≥ 2 cm in fase prepuberale: valutare pubertà precoce periferica (es. McCune-Albright) se ci sono segni puberali.`);
+  });
+  if(ov.ovdx && ov.ovsx){
+    const r=Math.max(ov.ovdx,ov.ovsx)/Math.min(ov.ovdx,ov.ovsx);
+    if(r>=2) avvisi.push('Ovaie molto asimmetriche (una ha più del doppio del volume dell\'altra): in presenza di dolore acuto considerare la torsione.');
+  }
+  if(/ematocolpo|ematometra/.test(_pedVal('vagina')+' '+_pedVal('cavita'))) avvisi.push('Raccolta in vagina/cavità uterina: sospetta malformazione ostruttiva (imene imperforato, setto vaginale trasverso).');
+  if(/non visualizzato/.test(_pedVal('ut-forma'))) avvisi.push('Utero non visualizzato: valutare agenesia mülleriana (cariotipo, RM pelvica, ecografia renale).');
+  const box=document.getElementById('pd-eco-avvisi');
+  if(box){ box.innerHTML=avvisi.map(a=>'⚠️ '+_escHtml(a)).join('<br>'); box.style.display=avvisi.length?'block':'none'; }
+  _pedAvvisiAnamnesi();
+}
+// Segnali d'allarme dall'anamnesi (ACOG 651): pubertà precoce/tardiva e ciclo.
+function _pedAvvisiAnamnesi(){
+  const eta=_pedNum(_pedVal('eta')), b=_pedVal('tanner-b'), tel=_pedNum(_pedVal('telarca'));
+  const men=_pedHaMenarca(), etaMen=_pedNum(_pedVal('menarca'));
+  const pub=[];
+  if(tel!=null && tel<8) pub.push('Telarca prima degli 8 anni: valutare pubertà precoce.');
+  else if(eta!=null && eta<8 && b && b!=='B1') pub.push('Segni puberali prima degli 8 anni: valutare pubertà precoce.');
+  if(men && etaMen!=null && etaMen<10) pub.push('Menarca prima dei 10 anni: valutare pubertà precoce.');
+  if(eta!=null && eta>=13 && (b==='B1' || /non|assente/i.test(_pedVal('telarca')))) pub.push('Assenza di telarca a 13 anni: ritardo puberale da indagare.');
+  if(!men && eta!=null && eta>=15) pub.push('Menarca non ancora comparso a 15 anni: amenorrea primaria da indagare.');
+  else if(!men && tel!=null && eta!=null && eta-tel>=3) pub.push('Menarca non comparso a 3 anni dal telarca: amenorrea primaria da indagare.');
+  const pa=document.getElementById('pd-puberta-avviso');
+  if(pa){ pa.innerHTML=pub.map(x=>'⚠️ '+_escHtml(x)).join('<br>'); pa.style.display=pub.length?'block':'none'; }
+  const cic=[];
+  const int=_pedVal('ciclo-intervallo').replace(/,/g,'.').match(/\d+(?:\.\d+)?/g)?.map(Number)||[];
+  const anniDalMenarca=(men && etaMen!=null && eta!=null)?eta-etaMen:null;
+  if(int.length){
+    const lo=Math.min(...int), hi=Math.max(...int);
+    const max=anniDalMenarca!=null && anniDalMenarca>=3 ? 35 : 45;
+    if(anniDalMenarca!=null && anniDalMenarca<1) cic.push('Primo anno dal menarca: cicli irregolari frequenti e di solito fisiologici.');
+    else if(lo<21 || hi>max) cic.push(`Intervallo fuori dall'atteso (${anniDalMenarca!=null&&anniDalMenarca>=3?'21-35':'21-45'} giorni${anniDalMenarca!=null?` a ${_pedFmt(anniDalMenarca,0)} anni dal menarca`:''}).`);
+    if(hi>90) cic.push('Cicli oltre 90 giorni: da indagare anche nel primo anno dal menarca.');
+  }
+  const dur=_pedNum(_pedVal('ciclo-durata'));
+  if(dur!=null && dur>7) cic.push('Flusso oltre 7 giorni: valutare emocromo, ferritina e storia emorragica.');
+  const pbac=_pedNum(_pedVal('pbac'));
+  if(pbac!=null && pbac>100) cic.push('PBAC > 100: flusso mestruale abbondante.');
+  const ca=document.getElementById('pd-ciclo-avviso');
+  if(ca){ ca.innerHTML=cic.map(x=>(x.startsWith('Primo')?'ℹ️ ':'⚠️ ')+_escHtml(x)).join('<br>'); ca.style.display=cic.length?'block':'none'; }
+}
+function pedRenderRiferimenti(){
+  const box=document.getElementById('pd-rif'); if(!box) return;
+  const r=x=>x?x.join(' – '):'';
+  const righe=Object.values(PED_RIF).map(s=>`<tr><td><b>${_escHtml(s.nome)}</b></td><td>${_escHtml(s.testo.utero)}</td><td>${_escHtml(s.testo.endo)}</td><td>${_escHtml(s.testo.ovaio)}</td><td>${_escHtml(s.testo.foll)}</td></tr>`).join('');
+  box.innerHTML=`<div style="overflow-x:auto"><table class="guide-table" style="margin-top:0"><thead><tr><th>Stadio</th><th>Utero</th><th>Endometrio</th><th>Ovaio (volume)</th><th>Follicoli / cisti</th></tr></thead><tbody>${righe}</tbody></table></div>
+  <div style="margin-top:10px;line-height:1.5"><b>Come si misura.</b> Per via transaddominale a vescica piena. Volume (utero e ovaie) = lunghezza × AP × trasverso × 0,523. Rapporto corpo/collo = diametro AP del corpo ÷ AP del collo. Il limite non è un'età fissa: i valori dipendono dallo stadio puberale (Tanner) e dal menarca; in media il menarca arriva tra 12 e 13 anni e i valori diventano simili a quelli dell'adulta 1-2 anni dopo.</div>
+  <div style="margin-top:10px;line-height:1.5"><b>Segni di attivazione puberale</b> (pubertà precoce): utero ≥ 3,5-4 cm o ≥ 2,5-3 mL, rapporto corpo/collo > 1, endometrio visibile, ovaie ≥ 1,5-3 mL con ≥ 6 follicoli. Nessun valore da solo è diagnostico: serve il quadro clinico e ormonale.</div>
+  <div style="margin-top:10px"><b>Bibliografia</b><ol style="margin:6px 0 0 18px;line-height:1.5">${PED_BIBLIOGRAFIA.map(x=>`<li>${_escHtml(x)}</li>`).join('')}</ol></div>`;
+}
+// Referto scritto dalle misure inserite (sovrascrive solo dopo conferma).
+function pedComponiReferto(){
+  pedRicalcola();
+  const st=pedStadio(), R=PED_RIF[st.id];
+  const v=_pedVal, mm=x=>x?x+' mm':'';
+  const p=[];
+  p.push(`Ecografia pelvica per via transaddominale${v('vescica')?' a vescica '+v('vescica'):''}${v('limitanti')?' (fattori limitanti: '+v('limitanti')+')':''}. Valori di riferimento per lo stadio: ${R.nome}.`);
+  const ut=[];
+  if(/non visualizzato/.test(v('ut-forma'))) ut.push('Utero non visualizzato.');
+  else {
+    let s='Utero';
+    if(v('ut-pos')) s+=' '+v('ut-pos');
+    if(v('ut-forma')) s+=(v('ut-pos')?',':'')+' di morfologia '+v('ut-forma');
+    const mis=[['diametro longitudinale',v('ut-lung')],['AP del corpo',v('ut-ap')],['AP del collo',v('ut-collo')],['trasverso',v('ut-trasv')]].filter(x=>x[1]).map(x=>x[0]+' '+mm(x[1]));
+    if(mis.length) s+=': '+mis.join(', ');
+    const extra=[v('ut-vol')?'volume stimato '+v('ut-vol')+' mL':'', v('ut-rapporto')?'rapporto corpo/collo '+v('ut-rapporto'):''].filter(Boolean);
+    if(extra.length) s+=' ('+extra.join('; ')+')';
+    ut.push(s+'.');
+    const e=[v('endo-aspetto'), v('endo')?'spessore '+mm(v('endo')):''].filter(Boolean);
+    if(e.length) ut.push('Endometrio: '+e.join(', ')+'.');
+    if(v('cavita')) ut.push('Cavità uterina '+v('cavita')+'.');
+  }
+  if(v('vagina')) ut.push('Vagina '+v('vagina')+'.');
+  p.push(ut.join(' '));
+  [['ovdx','Ovaio destro'],['ovsx','Ovaio sinistro']].forEach(([k,n])=>{
+    if(/non visualizzato/.test(v(k+'-aspetto'))){ p.push(n+' non visualizzato.'); return; }
+    const d=_pedDiametri(v(k+'-diam'));
+    if(!d && !v(k+'-aspetto') && !v(k+'-foll')) return;
+    let s=n;
+    if(d) s+=' '+d.map(x=>_pedFmt(x)).join(' × ')+' mm';
+    if(v(k+'-vol')) s+=' (volume '+v(k+'-vol')+' mL)';
+    if(v(k+'-aspetto')) s+=', '+v(k+'-aspetto');
+    const f=[v(k+'-foll')?v(k+'-foll')+' follicoli':'', v(k+'-fmax')?'il maggiore di '+mm(v(k+'-fmax')):''].filter(Boolean);
+    if(f.length) s+=', con '+f.join(', ');
+    if(v(k+'-note')) s+='. '+v(k+'-note');
+    p.push(s+'.');
+  });
+  if(v('douglas')) p.push('Douglas '+v('douglas')+'.');
+  if(v('eco-altro')) p.push(v('eco-altro')+'.');
+  // Valutazione rispetto ai valori attesi
+  const fuori=[...document.querySelectorAll('#pd-eco .pd-badge-alto, #pd-eco .pd-badge-basso')].map(b=>{
+    const lab=b.closest('.form-group')?.querySelector('.form-label')?.textContent.replace(/\s*\(.*\)\s*/,'').trim()||'';
+    const sez=b.closest('.section-card')?.querySelector('h4')?.textContent.trim()||'';
+    return `${sez} – ${lab.toLowerCase()}: ${b.textContent.replace(/^[↑↓✓]\s*/,'')}`;
+  });
+  p.push(fuori.length ? 'Rispetto ai valori attesi per lo stadio: '+fuori.join('; ')+'.' : 'Reperti nei limiti attesi per l\'età e lo stadio puberale.');
+  const testo=p.filter(Boolean).join('\n');
+  const ta=_pedEl('ecografia');
+  if(ta.value.trim() && !confirm('Il referto ecografico è già compilato. Sostituirlo con il testo scritto dalle misure?')) return;
+  ta.value=testo;
+  if(typeof bozzaTocca==='function') bozzaTocca();
+}
+function pedAggiornaSospetti(){
+  const scelti=[...document.querySelectorAll('.pd-sosp:checked')].map(x=>x.value);
+  const h=_pedEl('sospetti'); if(h) h.value=scelti.join(',');
+  const box=document.getElementById('pd-esami-anteprima'); if(!box) return;
+  if(!scelti.length){ box.innerHTML=''; return; }
+  box.innerHTML=scelti.map(id=>{
+    const s=PED_ESAMI.find(x=>x.id===id); if(!s) return '';
+    return `<div style="border:1px solid var(--separator);border-radius:10px;padding:10px 12px;margin-bottom:8px">
+      <div style="font-weight:700;margin-bottom:4px">${_escHtml(s.nome)}</div>
+      <ul style="margin:0 0 0 18px;font-size:.84rem;line-height:1.5">${s.esami.map(e=>`<li>${_escHtml(e)}</li>`).join('')}</ul>
+      ${s.nota?`<div style="font-size:.76rem;color:var(--label4);margin-top:4px">${_escHtml(s.nota)}</div>`:''}
+    </div>`;
+  }).join('')+`<button type="button" class="btn btn-primary btn-sm" onclick="pedAggiungiEsami()">+ Aggiungi agli esami richiesti</button>`;
+}
+function pedAggiungiEsami(){
+  const ta=_pedEl('esami-richiesti'); if(!ta) return;
+  const gia=new Set(ta.value.split('\n').map(s=>s.replace(/^[-–•]\s*/,'').trim()).filter(Boolean));
+  const nuovi=[];
+  [...document.querySelectorAll('.pd-sosp:checked')].forEach(x=>{
+    const s=PED_ESAMI.find(e=>e.id===x.value);
+    (s?s.esami:[]).forEach(e=>{ if(!gia.has(e)){ gia.add(e); nuovi.push(e); } });
+  });
+  if(!nuovi.length){ if(typeof gsToast==='function') gsToast('Esami già presenti','gs-info'); return; }
+  ta.value=(ta.value.trim()?ta.value.replace(/\s+$/,'')+'\n':'')+nuovi.map(e=>'- '+e).join('\n');
+  if(typeof bozzaTocca==='function') bozzaTocca();
+}
+// Consenso: firma il genitore/tutore (con la clausola per i minorenni).
+function pedApriConsenso(){ apriConsensoVisitaCorrente(CONSENSO_PED.titolo); }
+function pedDaConsenso(record){
+  if(!record) return;
+  const n=_pedEl('acc-nome'); if(n && !n.value.trim() && record.tutore) n.value=record.nome||'';
+  pedAggiornaConsensoInfo();
+}
+function pedAggiornaConsensoInfo(){
+  const box=document.getElementById('pd-consenso-stato'); if(!box) return;
+  let r=null; try{ r=_pedVal('consenso-visita')?JSON.parse(_pedVal('consenso-visita')):null; }catch(e){}
+  if(r && r.titoli && r.titoli.length) box.innerHTML=`✅ Consenso ${r.firma?'firmato':'stampato per la firma'} da <b>${_escHtml(r.nome||'')}</b> il ${new Date(r.data).toLocaleDateString('it-IT')} (${_escHtml(r.titoli.join(', '))}).`;
+  else box.textContent='Consenso non ancora firmato: usa il pulsante qui sotto (firma il genitore/tutore).';
+}
+
 function _consensiKey(){ return 'gs_consensi_' + (typeof gsCurrentUser!=='undefined' && gsCurrentUser ? gsCurrentUser.uid : 'anon'); }
 // La libreria salvata in localStorage "vince" sempre sui default — corretto
 // per non perdere personalizzazioni dell'operatore, ma significa che un
@@ -12605,8 +13523,8 @@ function apriConsensoConFirma(i, onDone, nomeOverride, isMinore){
 // quanto già firmato o aggiungere un modulo dimenticato.
 let _consensoVisitaTipoPending = null; // tipo della visita da APRIRE dopo la firma (null quando si sta solo rivedendo una visita già aperta)
 let _consensoVisitaSelezionati = new Set();
-const _META_TIPO_VISITA = {gyno:'visita ginecologica', ob:'visita ostetrica', eco:'ecografia ostetrica', gen:'visita', pr:'visita proctologica'};
-function _consensoVisitaPrefix(tipo){ return tipo==='eco' ? 'ec' : (tipo==='ob' ? 'ob' : (tipo==='gen' ? 'gn' : (tipo==='pr' ? 'pr' : 'gd'))); }
+const _META_TIPO_VISITA = {gyno:'visita ginecologica', ob:'visita ostetrica', eco:'ecografia ostetrica', gen:'visita', pr:'visita proctologica', ped:'visita ginecologica pediatrica'};
+function _consensoVisitaPrefix(tipo){ return tipo==='eco' ? 'ec' : (tipo==='ob' ? 'ob' : (tipo==='gen' ? 'gn' : (tipo==='pr' ? 'pr' : (tipo==='ped' ? 'pd' : 'gd')))); }
 
 function pazChiediConsensoPrimaVisita(tipo){
   _consensoVisitaTipoPending = tipo;
@@ -12653,6 +13571,12 @@ function _apriModalConsensoVisita(tipo, preseleziona){
     statoBox.style.display='none';
     btnRistampa.style.display='none';
   }
+  // Visita pediatrica: firma il genitore/tutore che accompagna la paziente.
+  if(tipo==='ped' && !(salvato && salvato.firma)){
+    _firmatarioTutoreMap['cv-nome']=true;
+    const acc=document.getElementById('pd-acc-nome');
+    if(nomeEl){ nomeEl.value=(!_consensoVisitaTipoPending && acc && acc.value.trim()) ? acc.value.trim() : ''; nomeEl.placeholder='Nome e cognome del genitore/tutore'; }
+  }
 
   _renderConsensoVisitaLista(tipo);
   document.getElementById('modal-consenso-visita').classList.add('show');
@@ -12667,7 +13591,7 @@ function _renderConsensoVisitaLista(tipo){
   const nomeAttuale = document.getElementById('cv-nome')?.value || '';
   const isMinore = !!_firmatarioTutoreMap['cv-nome'];
   const rilevanti = new Set(CONSENSO_TIPI_VISITA[tipo]||[]);
-  const consensi = getConsensi().map((c,i)=>({...c,_i:i,_match:rilevanti.has(c.titolo)}));
+  const consensi = _consensiPerTipo(tipo).map((c,i)=>({...c,_i:i,_match:rilevanti.has(c.titolo)}));
   consensi.sort((a,b)=>(b._match-a._match));
   const lista=document.getElementById('consenso-visita-lista');
   if(!lista) return;
@@ -12723,7 +13647,7 @@ function pazFirmaCombinataEProsegui(){
   const dataIso=document.getElementById('cv-data')?.value || gsOggi();
   const tipo=_consensoVisitaTipoPending || curMode;
   const prefix=_consensoVisitaPrefix(tipo);
-  const scelti=getConsensi().filter(c=>_consensoVisitaSelezionati.has(c.titolo));
+  const scelti=_consensiPerTipo(tipo).filter(c=>_consensoVisitaSelezionati.has(c.titolo));
   if(!scelti.length) return;
   closeModal('modal-consenso-visita');
   const titoloFirma = scelti.length===1 ? scelti[0].titolo : `${scelti.length} consensi informati`;
@@ -12735,6 +13659,7 @@ function pazFirmaCombinataEProsegui(){
     if(tipoDaAprire) startEditor(tipoDaAprire);
     const hidden=document.getElementById(prefix+'-consenso-visita');
     if(hidden) hidden.value=JSON.stringify(record);
+    if(tipo==='ped' && typeof pedDaConsenso==='function') pedDaConsenso(record);
     const archiviato=_archiviaConsensoVisitaInCartella(record, tipo);
     _stampaConsensoVisitaCombinato(record);
     if(typeof gsToast==='function') gsToast(archiviato?'✅ Consenso firmato e salvato in «Consensi firmati» della paziente':'✅ Consenso firmato','gs-success');
@@ -12751,7 +13676,7 @@ function pazStampaSenzaFirma(){
   const dataIso=document.getElementById('cv-data')?.value || gsOggi();
   const tipo=_consensoVisitaTipoPending || curMode;
   const prefix=_consensoVisitaPrefix(tipo);
-  const scelti=getConsensi().filter(c=>_consensoVisitaSelezionati.has(c.titolo));
+  const scelti=_consensiPerTipo(tipo).filter(c=>_consensoVisitaSelezionati.has(c.titolo));
   if(!scelti.length) return;
   closeModal('modal-consenso-visita');
   const record={ titoli:scelti.map(c=>c.titolo), testi:scelti.map(c=>c.testo), nome, data:new Date(dataIso+'T12:00:00').toISOString(), firma:'', tutore:!!_firmatarioTutoreMap['cv-nome'] };
@@ -12759,6 +13684,7 @@ function pazStampaSenzaFirma(){
   if(tipoDaAprire) startEditor(tipoDaAprire);
   const hidden=document.getElementById(prefix+'-consenso-visita');
   if(hidden) hidden.value=JSON.stringify(record);
+  if(tipo==='ped' && typeof pedDaConsenso==='function') pedDaConsenso(record);
   _archiviaConsensoVisitaInCartella(record, tipo);
   _stampaConsensoVisitaCombinato(record);
   if(typeof gsToast==='function') gsToast('🖨️ Consenso stampato per la firma su carta — registrato in «Consensi firmati»','gs-success');
@@ -13364,7 +14290,7 @@ async function renderConsensiFirmati(){
   const chiave = r => (r.data||'')+'|'+(r.nome||'')+'|'+((r.titoli||[r.titolo]).join('+'));
   const gia = new Set(firmati.map(chiave));
   (p.visite||[]).forEach(v=>{
-    const d=v.gynoData||v.obData||v.ecoData||v.genData||v.prData||{};
+    const d=v.gynoData||v.obData||v.ecoData||v.genData||v.prData||v.pedData||{};
     let r=null; try{ r=d['consenso-visita'] ? JSON.parse(d['consenso-visita']) : null; }catch(e){}
     if(!r || !Array.isArray(r.titoli) || !r.titoli.length || gia.has(chiave(r))) return;
     gia.add(chiave(r));
@@ -13411,7 +14337,7 @@ async function renderConsensiFirmati(){
 function _riapriConsensoDiVisita(vid){
   const p=DB.pazienti.find(x=>x.id===curPaz); if(!p) return;
   const v=(p.visite||[]).find(x=>x.id===vid); if(!v) return;
-  const d=v.gynoData||v.obData||v.ecoData||v.genData||v.prData||{};
+  const d=v.gynoData||v.obData||v.ecoData||v.genData||v.prData||v.pedData||{};
   try{ const r=JSON.parse(d['consenso-visita']); if(r) _stampaConsensoVisitaCombinato(r); }catch(e){}
 }
 function _riapriConsensoFirmato(idx){
@@ -13544,7 +14470,7 @@ function renderRicettario(){
     return;
   }
 
-  const TIPO_ICON={gyno:'🌸',ob:'🤰',eco:'🖥️',gen:'🩺',pr:'🔍'};
+  const TIPO_ICON={gyno:'🌸',ob:'🤰',eco:'🖥️',gen:'🩺',pr:'🔍',ped:'🎀'};
   c.innerHTML=filtrate.map(r=>{
     const apri=r.v?`apriRicettarioVisitaGlobale(${r.p.id},${r.v.id})`:`apriRicettaPazienteGlobale(${r.p.id},'${r.r.id}')`;
     const stampaDiretta=r.v?`stampaRicettaDiVisita(${r.p.id},${r.v.id})`:`stampaRicettaDiPaziente(${r.p.id},'${r.r.id}')`;
@@ -13612,7 +14538,7 @@ function apriRicettaPazienteGlobale(pazId,rid){
 //    molte visite non superano più il limite di dimensione delle immagini;
 //  - stampa e PDF hanno lo stesso aspetto (prima erano due impaginazioni).
 const _GS_FOGLI={A4:{mm:[210,297],jspdf:'a4'}, LETTER:{mm:[215.9,279.4],jspdf:'letter'}};
-const _GS_TIPI_REFERTO={ob:'Visita Ostetrica', eco:'Ecografia Ostetrica', gyno:'Visita Ginecologica', gen:'Visita', pr:'Visita Proctologica'};
+const _GS_TIPI_REFERTO={ob:'Visita Ostetrica', eco:'Ecografia Ostetrica', gyno:'Visita Ginecologica', gen:'Visita', pr:'Visita Proctologica', ped:'Visita Ginecologica Pediatrica'};
 function _gsMisureFoglio(l){
   const f=_GS_FOGLI[String(l.formato||'A4').toUpperCase()]||_GS_FOGLI.A4;
   const m=_GS_WORD.margine;
@@ -14204,6 +15130,56 @@ function _getRefertoSezioniBase(v){
     ];
   }
 
+  if(v.tipo==='ped'){
+    const d=v.pedData||{};
+    const bmi=d.bmi?d.bmi+' kg/m²':'';
+    const ciclo=[d['ciclo-andamento'],d['ciclo-intervallo']?'ogni '+d['ciclo-intervallo']+' giorni':'',d['ciclo-durata']?'durata '+d['ciclo-durata']+' giorni':''].map(_refMinuscola).filter(Boolean).join(', ');
+    const tanner=[d['tanner-b'],d['tanner-ph']].filter(Boolean).join(' ');
+    const consenso=d['consenso-gen']===false?'':'Il genitore/tutore richiede l\'esame e firma il consenso informato.';
+    const assenso=d.assenso===false?'':'La paziente è stata informata con parole adatte alla sua età e acconsente. Non eseguite visita con speculum né esplorazione bimanuale.';
+    const ov=(k)=>{
+      const p=[d[k+'-diam']?d[k+'-diam']+' mm':'', d[k+'-vol']?'vol. '+d[k+'-vol']+' mL':'', d[k+'-foll']?d[k+'-foll']+' follicoli':'', d[k+'-fmax']?'maggiore '+d[k+'-fmax']+' mm':'', d[k+'-aspetto'], d[k+'-note']].filter(Boolean);
+      return p.join(', ');
+    };
+    const sezEcoTit=_refTitoloEco(d.ecografo,d.sonda,' - ').replace(/^Ecografia/,'Ecografia pelvica');
+    return [
+      {icon:'',title:'Accompagnatore e consenso',rows:[
+        ['Accompagnata da',[d['acc-chi'],d['acc-nome']].filter(Boolean).join(': ')],['Documento',d['acc-doc']],['Recapito',d['acc-tel']],
+        ['Richiesta da',[d.richiedente,d.inviante].filter(Boolean).join(' – ')],['Quesito',d.quesito],
+        ['Presenza',d.presenza],['',consenso],['',assenso]
+      ]},
+      {icon:'',title:'Anamnesi',rows:[
+        ['Età',d.eta?d.eta+' anni':''],
+        ['',_refInRiga([['Altezza',d.altezza?d.altezza+' cm':''],['Peso',d.peso?d.peso+' kg':''],['BMI',bmi]])],
+        ['Percentili',d.percentili],['PA',d.pa?d.pa+' mmHg':''],['Scuola',d.scuola],
+        ['Nascita',[d['nascita-eg'],d['nascita-peso']?d['nascita-peso']+' g':'',d['nascita-note']].filter(Boolean).join(', ')],
+        ['Telarca',d.telarca],['Pubarca',d.pubarca],['Scatto di crescita',d.crescita],['Menarca',d.menarca],['Menarca familiari',d['menarca-fam']],
+        ['UM',_refData(d.um)],['Ciclo',ciclo],['PBAC',d.pbac],['Flusso',d['ciclo-quantita']],['Sanguinamenti extra',d['ciclo-extra']],
+        ['Dismenorrea',[d.dismenorrea,d['dismenorrea-vas']].filter(Boolean).join(', ')],['Sintomi premestruali',d.spm],
+        ['Acne',d.acne],['Irsutismo',d.irsutismo],['Altri segni cutanei',d.cute],['Galattorrea',d.galattorrea],['Cefalea / visus',d.cefalea],
+        ['Storia emorragica',d.emorragica],
+        ['Patologie',d.patologie],['Farmaci',d.farmaci],['Allergie',d.allergie],['Interventi',d.chirurgia],['Vaccinazioni',d.vaccini],
+        ['Sport',d.sport],['Alimentazione',d.alimentazione],['Umore / scuola',d.umore],['Abitudini',d.abitudini],
+        ['Attività sessuale',d.sessualita],['Contraccezione',d.contraccezione],['Familiarità',d.familiarita]
+      ]},
+      {icon:'',title:'Motivo della visita',rows:[['',d.motivo]]},
+      {icon:'',title:'Sintomi Riferiti',rows:[
+        ['Dolore pelvico',d['sint-dolore']],['Perdite vaginali',d['sint-perdite']],['Prurito/Bruciore',d['sint-prurito']],['Disturbi urinari',d['sint-urinari']],['Alvo',d['sint-alvo']]
+      ]},
+      {icon:'',title:'Esame Obiettivo',rows:[
+        ['Generale',d['esame-generale']],['Stadio di Tanner',tanner],['Genitali esterni (ispezione)',d.genitali],['Prelievi',d.prelievi]
+      ]},
+      {icon:'',title:sezEcoTit,rows:[
+        ['Referto',d.ecografia],['',d.informativa?GD.informativa:'',{stile:'nota',spazio:true}]
+      ]},
+      {icon:'',title:'Conclusioni',rows:[['',d.conclusioni]]},
+      {icon:'',title:'Esami richiesti',rows:[['',d['esami-richiesti']]]},
+      {icon:'',title:'Terapia',rows:[['',d.terapia]]},
+      {icon:'',title:'Indicazioni per il pediatra',rows:[['',d['note-pediatra']]]},
+      {icon:'',title:'Prossimi controlli',rows:[['',d.prossimi]]}
+    ];
+  }
+
   // Default: visita ginecologica
   const g=v.gynoData||{};
   let bmi='';
@@ -14502,7 +15478,7 @@ function stampaRiepilogoGravidanza(pazId, gravidanzaId){
     return;
   }
 
-  const TIPO_LABEL={gyno:'Visita Ginecologica',ob:'Visita Ostetrica',eco:'Ecografia Ostetrica',gen:'Visita',pr:'Visita Proctologica'};
+  const TIPO_LABEL={gyno:'Visita Ginecologica',ob:'Visita Ostetrica',eco:'Ecografia Ostetrica',gen:'Visita',pr:'Visita Proctologica',ped:'Visita Ginecologica Pediatrica'};
   const grav=p.gravidanze?.find(g=>g.id===gravidanzaId);
   const dataInizio=grav?.dataInizio?new Date(grav.dataInizio).toLocaleDateString('it-IT',{day:'numeric',month:'long',year:'numeric'}):'';
   const conclusa=!!grav?.conclusa;
