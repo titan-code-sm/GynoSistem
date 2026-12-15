@@ -1174,6 +1174,24 @@ label.form-label{font-weight:550;}
 .pd-badge{font-size:.72rem;font-weight:600;margin-top:4px;min-height:0;}
 .pd-badge-ok{color:#1a7a32;}
 .pd-badge-alto,.pd-badge-basso{color:var(--red);}
+/* Valori di riferimento della visita pediatrica: solo a schermo, mai in stampa */
+.pd-rif-schermo{margin-top:10px;font-size:.78rem;line-height:1.5;color:var(--label3);background:var(--surface2);border-radius:10px;padding:10px 12px;}
+.pd-rif-schermo:empty{display:none;}
+.pd-rif-schermo .pd-rif-riga{margin:2px 0;}
+.pd-rif-tit{font-size:.7rem;font-weight:700;letter-spacing:.04em;text-transform:uppercase;color:var(--label4);margin-bottom:4px;}
+.pd-rif-eta{font-size:.72rem;line-height:1.35;color:var(--label4);margin-top:4px;}
+.pd-esito{display:inline-block;font-weight:700;border-radius:6px;padding:1px 7px;margin-right:4px;font-size:.72rem;}
+.pd-esito-ok{color:#1a7a32;background:rgba(52,199,89,.14);}
+.pd-esito-att{color:#a15c00;background:rgba(255,149,0,.16);}
+.pd-esito-pat{color:#c0392b;background:rgba(255,59,48,.14);}
+.pd-tanner-griglia{display:grid;grid-template-columns:repeat(5,1fr);gap:8px;}
+.pd-tanner-cella{border:1px solid var(--separator);border-radius:10px;padding:8px 6px;text-align:center;cursor:pointer;background:var(--surface);color:var(--label2);font:inherit;}
+.pd-tanner-cella:hover,.pd-tanner-cella.scelto{border-color:var(--primary);background:var(--primary-dim);}
+.pd-tanner-cella svg{width:100%;height:auto;max-height:120px;display:block;margin:0 auto 4px;}
+.pd-tanner-cella b{display:block;font-size:.85rem;color:var(--primary);}
+.pd-tanner-cella span{display:block;font-size:.7rem;line-height:1.3;color:var(--label3);}
+@media (max-width:760px){.pd-tanner-griglia{grid-template-columns:repeat(3,1fr);}}
+@media print{.pd-rif-schermo,.pd-rif-eta,.pd-badge,[data-no-stampa]{display:none!important;}}
 .visit-type{letter-spacing:.04em;font-weight:600;color:var(--vt,var(--label4));}
 body.dark-mode{--purple:#a78bfa;--teal:#38bdf8;}
 @media(pointer:coarse){ .gs-menu-lista button{min-height:46px;} }
@@ -1577,6 +1595,7 @@ body.dark-mode{--purple:#a78bfa;--teal:#38bdf8;}
     <div style="display:flex;gap:8px;margin-bottom:16px;flex-wrap:wrap">
       <button class="btn btn-primary btn-sm filtro-cat-btn" data-cat="all" data-modelli="gineco" onclick="setFiltroCategoriaPaz('all')">Tutte</button>
       <button class="btn btn-ghost btn-sm filtro-cat-btn" data-cat="gyno" data-modelli="gineco" onclick="setFiltroCategoriaPaz('gyno')">🌸 Ginecologiche</button>
+      <button class="btn btn-ghost btn-sm filtro-cat-btn" data-cat="ped" data-modelli="gineco" onclick="setFiltroCategoriaPaz('ped')">👧 Ginecologiche pediatriche</button>
       <button class="btn btn-ghost btn-sm filtro-cat-btn" data-cat="ob" data-modelli="gineco" onclick="setFiltroCategoriaPaz('ob')">🤰 Ostetriche</button>
       <button class="btn btn-ghost btn-sm filtro-cat-btn" data-cat="eco" data-modelli="gineco" onclick="setFiltroCategoriaPaz('eco')">🖥️ Ecografie</button>
       <button class="btn btn-ghost btn-sm" onclick="toggleFiltriAvanzati()" id="filtri-avanzati-toggle" style="margin-left:auto;">⚙️ Filtri avanzati</button>
@@ -2873,7 +2892,7 @@ body.dark-mode{--purple:#a78bfa;--teal:#38bdf8;}
         <div class="vt-name">Ginecologica</div>
       </div>
       <div class="visit-type-card" data-modelli="gineco" onclick="pazChiediConsensoPrimaVisita('ped')">
-        <div class="vt-emoji">🎀</div>
+        <div class="vt-emoji">👧</div>
         <div class="vt-name">Ginecologica pediatrica</div>
       </div>
       <div class="visit-type-card" data-modelli="gineco" onclick="pazChiediConsensoPrimaVisita('ob')">
@@ -4121,7 +4140,7 @@ body.dark-mode{--purple:#a78bfa;--teal:#38bdf8;}
                 <div class="form-group"><label class="form-label">PA (mmHg)</label><input id="pd-pa" placeholder="es. 105/65"></div>
                 <div class="form-group"><label class="form-label">Classe frequentata</label><input id="pd-scuola" placeholder="es. 2ª media"></div>
               </div>
-              <div style="font-size:.74rem;color:var(--label4);margin-top:6px">Nelle minorenni il BMI si valuta sui percentili per età e sesso, non sulle soglie dell'adulta.</div>
+              <div id="pd-crescita-rif" class="pd-rif-schermo" data-no-stampa></div>
             </div>
             <div class="section-card">
               <h4 data-icon="👶">Nascita</h4>
@@ -4134,9 +4153,9 @@ body.dark-mode{--purple:#a78bfa;--teal:#38bdf8;}
             <div class="section-card">
               <h4 data-icon="🌱">Sviluppo puberale</h4>
               <div class="field-row r4">
-                <div class="form-group"><label class="form-label">Telarca (età)</label><input id="pd-telarca" placeholder="es. 10 anni" oninput="pedRicalcola()"></div>
-                <div class="form-group"><label class="form-label">Pubarca (età)</label><input id="pd-pubarca" placeholder="es. 10,5 anni"></div>
-                <div class="form-group"><label class="form-label">Menarca (età)</label><input id="pd-menarca" placeholder="es. 12 anni / non ancora" oninput="pedRicalcola()"></div>
+                <div class="form-group"><label class="form-label">Telarca (età)</label><input id="pd-telarca" placeholder="es. 10 anni" oninput="pedRicalcola()"><div class="pd-rif-eta" id="pdr-telarca"></div></div>
+                <div class="form-group"><label class="form-label">Pubarca (età)</label><input id="pd-pubarca" placeholder="es. 10,5 anni" oninput="pedRicalcola()"><div class="pd-rif-eta" id="pdr-pubarca"></div></div>
+                <div class="form-group"><label class="form-label">Menarca (età)</label><input id="pd-menarca" placeholder="es. 12 anni / non ancora" oninput="pedRicalcola()"><div class="pd-rif-eta" id="pdr-menarca"></div></div>
                 <div class="form-group"><label class="form-label">UM (ultima mestruazione)</label><input type="date" id="pd-um"></div>
               </div>
               <div class="field-row r2" style="margin-top:10px">
@@ -4147,12 +4166,11 @@ body.dark-mode{--purple:#a78bfa;--teal:#38bdf8;}
             </div>
             <div class="section-card">
               <h4 data-icon="🩸">Ciclo mestruale</h4>
-              <div class="field-row r4">
+              <div class="field-row r3">
                 <div class="form-group"><label class="form-label">Intervallo tra i cicli (giorni)</label><input id="pd-ciclo-intervallo" placeholder="es. 28 / 25-40" oninput="pedRicalcola()"></div>
                 <div class="form-group"><label class="form-label">Durata del flusso (giorni)</label><input id="pd-ciclo-durata" placeholder="es. 5" oninput="pedRicalcola()"></div>
                 <div class="form-group"><label class="form-label">Andamento</label>
                   <select id="pd-ciclo-andamento" onchange="pedRicalcola()"><option value="">-- Seleziona --</option><option>Regolare</option><option>Irregolare</option><option>Assente (amenorrea)</option><option>Non ancora comparso</option></select></div>
-                <div class="form-group"><label class="form-label">PBAC (punteggio pictogramma)</label><input id="pd-pbac" placeholder="> 100 = flusso abbondante" oninput="pedRicalcola()"></div>
               </div>
               <div class="field-row r2" style="margin-top:10px">
                 <div class="form-group"><label class="form-label">Quantità del flusso</label>
@@ -4172,10 +4190,9 @@ body.dark-mode{--purple:#a78bfa;--teal:#38bdf8;}
             </div>
             <div class="section-card">
               <h4 data-icon="🧬">Segni endocrini</h4>
-              <div class="field-row r3">
+              <div class="field-row r2">
                 <div class="form-group"><label class="form-label">Acne</label>
                   <select id="pd-acne"><option value="">-- Seleziona --</option><option>Assente</option><option>Lieve (comedonica)</option><option>Moderata (papulo-pustolosa)</option><option>Severa / nodulo-cistica</option></select></div>
-                <div class="form-group"><label class="form-label">Irsutismo (Ferriman-Gallwey modificato)</label><input id="pd-irsutismo" placeholder="es. FG 6 (≥ 4-6 = irsutismo)"></div>
                 <div class="form-group"><label class="form-label">Altri segni (alopecia, acanthosis, smagliature)</label><input id="pd-cute"></div>
               </div>
               <div class="field-row r2" style="margin-top:10px">
@@ -4186,7 +4203,7 @@ body.dark-mode{--purple:#a78bfa;--teal:#38bdf8;}
             <div class="section-card">
               <h4 data-icon="🩹">Storia emorragica (screening coagulopatie)</h4>
               <div class="macro-wrap" id="pd-emorragica-btns"></div>
-              <textarea id="pd-emorragica" rows="2" style="margin-top:8px" placeholder="Seleziona dai pulsanti o scrivi..."></textarea>
+              <textarea id="pd-emorragica" rows="2" style="margin-top:8px" placeholder="Scrivi oppure scegli dalla freccetta (si possono scegliere più voci)"></textarea>
             </div>
             <div class="section-card">
               <h4 data-icon="📝">Anamnesi patologica</h4>
@@ -4220,7 +4237,7 @@ body.dark-mode{--purple:#a78bfa;--teal:#38bdf8;}
             <div class="section-card">
               <h4 data-icon="👪">Familiarità</h4>
               <div class="macro-wrap" id="pd-famil-btns"></div>
-              <textarea id="pd-familiarita" rows="2" style="margin-top:8px" placeholder="Seleziona dai pulsanti sopra o scrivi liberamente..."></textarea>
+              <textarea id="pd-familiarita" rows="2" style="margin-top:8px" placeholder="Scrivi oppure scegli dalla freccetta (si possono scegliere più voci)"></textarea>
             </div>
           </div>
 
@@ -4254,14 +4271,14 @@ body.dark-mode{--purple:#a78bfa;--teal:#38bdf8;}
               <div class="macro-wrap" id="pd-esame-generale-btns"></div>
             </div>
             <div class="section-card">
-              <h4 data-icon="🌱">Stadio puberale (Tanner)</h4>
+              <h4 data-icon="🌱">Stadio puberale (Tanner)<button type="button" class="btn btn-ghost btn-sm" style="margin-left:auto;padding:4px 10px;font-size:0.74rem;" onclick="pedApriTavolaTanner()">🖼️ Vedi gli stadi (disegni)</button></h4>
               <div class="field-row r2">
                 <div class="form-group"><label class="form-label">Seno (B)</label>
                   <select id="pd-tanner-b" onchange="pedRicalcola()"><option value="">-- Seleziona --</option>
-                    <option value="B1">B1 · prepuberale, solo papilla rilevata</option><option value="B2">B2 · bottone mammario, areola allargata</option><option value="B3">B3 · seno e areola più grandi, contorno unico</option><option value="B4">B4 · areola e papilla formano un secondo rilievo</option><option value="B5">B5 · seno adulto</option></select></div>
+                    <option>B1 · prepuberale, solo papilla rilevata</option><option>B2 · bottone mammario, areola allargata</option><option>B3 · seno e areola più grandi, contorno unico</option><option>B4 · areola e papilla formano un secondo rilievo</option><option>B5 · seno adulto</option></select></div>
                 <div class="form-group"><label class="form-label">Peli pubici (PH)</label>
-                  <select id="pd-tanner-ph"><option value="">-- Seleziona --</option>
-                    <option value="PH1">PH1 · assenti</option><option value="PH2">PH2 · pochi peli lunghi e sottili sulle grandi labbra</option><option value="PH3">PH3 · più scuri e ricci, sul pube</option><option value="PH4">PH4 · tipo adulto, non sulle cosce</option><option value="PH5">PH5 · adulto, estesi alle cosce</option></select></div>
+                  <select id="pd-tanner-ph" onchange="pedRicalcola()"><option value="">-- Seleziona --</option>
+                    <option>PH1 · assenti</option><option>PH2 · pochi peli lunghi e sottili sulle grandi labbra</option><option>PH3 · più scuri e ricci, sul pube</option><option>PH4 · tipo adulto, non sulle cosce</option><option>PH5 · adulto, estesi alle cosce</option></select></div>
               </div>
             </div>
             <div class="section-card">
@@ -9392,7 +9409,7 @@ function creaPaziente(){
 }
 
 let filtroGravidanzeAttive=false;
-let filtroCategoriaPaz='all'; // 'all' | 'gyno' | 'ob' | 'eco' — filtra le pazienti per tipo di visite eseguite
+let filtroCategoriaPaz='all'; // 'all' | 'gyno' | 'ped' | 'ob' | 'eco' — filtra le pazienti per tipo di visite eseguite
 
 function toggleFiltroGravidanze(){
   filtroGravidanzeAttive=!filtroGravidanzeAttive;
@@ -9517,7 +9534,7 @@ function renderPazienti(){
 
   // Filtro per categoria di visita eseguita (ginecologiche / ostetriche / ecografie)
   if(filtroCategoriaPaz!=='all'){
-    filtered=filtered.filter(p=>(p.visite||[]).some(v=>v.tipo===filtroCategoriaPaz || (filtroCategoriaPaz==='gyno' && v.tipo==='ped')));
+    filtered=filtered.filter(p=>(p.visite||[]).some(v=>(v.tipo||'gyno')===filtroCategoriaPaz));
   }
 
   // ── Filtri avanzati ──
@@ -9575,7 +9592,7 @@ function renderPazienti(){
 
   thead.innerHTML='<th>Paziente</th><th>Data Nascita</th><th>Telefono</th><th>Ultima Visita</th><th>Visite</th>';
   filtered.sort((a,b)=>(a.cognome||'').localeCompare(b.cognome||''));
-  const catLbl={gyno:' · ginecologiche',ob:' · ostetriche',eco:' · ecografie'}[filtroCategoriaPaz]||'';
+  const catLbl={gyno:' · ginecologiche',ped:' · ginecologiche pediatriche',ob:' · ostetriche',eco:' · ecografie'}[filtroCategoriaPaz]||'';
   document.getElementById('pazienti-count').textContent=`${filtered.length} pazienti${catLbl}`;
   if(!filtered.length){tb.innerHTML='<tr><td colspan="5" style="text-align:center;color:var(--label4);padding:40px;">Nessun paziente trovato</td></tr>';return;}
   filtered.forEach(p=>{
@@ -10157,7 +10174,7 @@ function apriGiornata(date){
   const tb=document.getElementById('day-detail-tbody'); tb.innerHTML='';
   DB.pazienti.forEach(p=>(p.visite||[]).forEach(v=>{
     if(v.data===date){
-      const icons={'gyno':'🌸','ob':'🤰','eco':'🖥️','gen':'🩺','pr':'🔍','ped':'🎀'};
+      const icons={'gyno':'🌸','ob':'🤰','eco':'🖥️','gen':'🩺','pr':'🔍','ped':'👧'};
       tb.innerHTML+=`<tr>
         <td class="td-link" onclick="openPaziente(${p.id})">${p.cognome} ${p.nome}</td>
         <td>${icons[v.tipo]||'🩺'} ${v.tipo?.toUpperCase()}</td>
@@ -10921,7 +10938,7 @@ function startEditor(tipo, vid=null, gravidanzaScelta){
     eco:{badge:'🖥️ ECOGRAFIA OSTETRICA',label:'Ecografia Ostetrica',firstTab:'ec-dati'},
     gen:{badge:'🩺 VISITA',label:'Visita',firstTab:'gn-1'},
     pr:{badge:'🔍 PROCTOLOGICA',label:'Visita Proctologica',firstTab:'pp-1'},
-    ped:{badge:'🎀 GINECOLOGICA PEDIATRICA',label:'Visita Ginecologica Pediatrica',firstTab:'pd-acc'}
+    ped:{badge:'👧 GINECOLOGICA PEDIATRICA',label:'Visita Ginecologica Pediatrica',firstTab:'pd-acc'}
   }[tipo];
   document.getElementById('editor-type-badge').textContent=meta.badge;
   document.getElementById('editor-title').textContent=`${meta.label} – ${DB.pazienti.find(x=>x.id===curPaz)?.cognome||''}`;
@@ -11095,6 +11112,31 @@ document.addEventListener('DOMContentLoaded',()=>{
   ed.addEventListener('click',e=>{ if(e.target.closest('.editor-content')) bozzaTocca(); });
   // Frasi rapide SOPRA il campo di testo: si vedono prima di cominciare a scrivere
   ed.querySelectorAll('.macro-wrap').forEach(w=>{ const prima=w.previousElementSibling; if(prima && (prima.matches('textarea') || prima.querySelector('textarea'))) prima.before(w); });
+});
+// Niente suggerimenti del browser («Gestore password di Google», nomi,
+// indirizzi) sulle caselle del programma: comparivano compilando la visita.
+// Restano solo sulla schermata di accesso (email e password).
+function _gsSenzaAutocompletamento(radice){
+  (radice||document).querySelectorAll('input:not([type=password]):not([type=checkbox]):not([type=radio]):not([type=file]):not([type=hidden]),textarea').forEach(el=>{
+    if(el.closest('#login-form')) return;
+    if(!el.hasAttribute('autocomplete')) el.setAttribute('autocomplete','off');
+  });
+}
+document.addEventListener('DOMContentLoaded',()=>{
+  _gsSenzaAutocompletamento(document);
+  document.addEventListener('focusin',e=>{
+    const el=e.target;
+    if(el && /^(INPUT|TEXTAREA)$/.test(el.tagName) && !el.hasAttribute('autocomplete') && !el.closest('#login-form') && el.type!=='password') el.setAttribute('autocomplete','off');
+  },true);
+  // Tablet Android: i suggerimenti di sistema si accendono solo con la schermata di accesso visibile
+  const login=document.getElementById('login-overlay');
+  const nativo=window.MedSystemAndroid;
+  if(login && nativo && typeof nativo.compilazioneAutomatica==='function'){
+    let ultimo=null;
+    const aggiorna=()=>{ const vis=getComputedStyle(login).display!=='none'; if(vis!==ultimo){ ultimo=vis; try{ nativo.compilazioneAutomatica(vis); }catch(e){} } };
+    new MutationObserver(aggiorna).observe(login,{attributes:true,attributeFilter:['style','class']});
+    aggiorna();
+  }
 });
 // Ctrl+S (o Cmd+S) salva il referto quando la visita è aperta
 document.addEventListener('keydown',e=>{
@@ -11968,7 +12010,7 @@ function renderVisiteList(p){
     eco:{icon:'🖥️',label:'ECOGRAFIA OSTETRICA'},
     gen:{icon:'🩺',label:'VISITA'},
     pr:{icon:'🔍',label:'PROCTOLOGICA'},
-    ped:{icon:'🎀',label:'VISITA GINECOLOGICA PEDIATRICA'}
+    ped:{icon:'👧',label:'VISITA GINECOLOGICA PEDIATRICA'}
   };
 
   p.visite.sort((a,b)=>new Date(b.data)-new Date(a.data)).forEach(v=>{
@@ -12001,6 +12043,7 @@ function renderVisiteList(p){
         ${editBtn}
         <button class="btn btn-ghost btn-sm" onclick="stampa(${v.id})" title="Stampa il referto">🖨️ Stampa</button>
         <button class="btn btn-ghost btn-sm" onclick="scaricaPDFReferto(${v.id})" title="Scarica il referto in PDF">📄 PDF</button>
+        ${visitaHaCurve(v)?`<button class="btn btn-ghost btn-sm" onclick="apriCurveVisita(${p.id},${v.id})" title="Curve di crescita fetale della gravidanza">📈 Curve</button>`:''}
         ${haTerapia?`<button class="btn btn-ghost btn-sm" onclick="apriRicettarioVisita(${v.id})" title="Ricettario di questa visita">💊 Ricetta</button>`:''}
       </div>
     </div>`;
@@ -12040,7 +12083,7 @@ function terapiaDiVisita(v){
 function renderFarmaciAttuali(p){
   const box=document.getElementById('farmaci-attuali-box');
   if(!box)return;
-  const TIPO_ICON={gyno:'🌸',ob:'🤰',eco:'🖥️',gen:'🩺',pr:'🔍',ped:'🎀'};
+  const TIPO_ICON={gyno:'🌸',ob:'🤰',eco:'🖥️',gen:'🩺',pr:'🔍',ped:'👧'};
   if(!p.farmaciManuali) p.farmaciManuali=[];
 
   const conTerapia=(p.visite||[])
@@ -12744,8 +12787,8 @@ const PED_FIELDS=[
   // Anamnesi
   'eta','altezza','peso','bmi','percentili','pa','scuola','nascita-eg','nascita-peso','nascita-note',
   'telarca','pubarca','menarca','um','crescita','menarca-fam',
-  'ciclo-intervallo','ciclo-durata','ciclo-andamento','pbac','ciclo-quantita','ciclo-extra','dismenorrea','dismenorrea-vas','spm',
-  'acne','irsutismo','cute','galattorrea','cefalea','emorragica',
+  'ciclo-intervallo','ciclo-durata','ciclo-andamento','ciclo-quantita','ciclo-extra','dismenorrea','dismenorrea-vas','spm',
+  'acne','cute','galattorrea','cefalea','emorragica',
   'patologie','farmaci','allergie','chirurgia','vaccini',
   'sport','alimentazione','umore','abitudini','sessualita','contraccezione','familiarita',
   // Motivo
@@ -12963,39 +13006,241 @@ function _pedDiametri(s){
 }
 function _pedVolume(a,b,c){ return (a&&b&&c) ? a*b*c*0.523/1000 : null; }
 
+// ── Tendine della visita pediatrica: tutte come «Vaccinazione HPV» ──
+// Casella di testo modificabile + freccetta con l'elenco (menu dentro la
+// pagina, non la finestra di sistema del tablet). Scegliendo una voce:
+//  - campi a scelta singola: la voce sostituisce il testo se la casella è
+//    vuota o contiene già una voce dell'elenco, altrimenti si aggiunge;
+//  - frasi e testi standard: si aggiungono in fondo;
+//  - elenchi (familiarità, storia emorragica): si aggiungono separati da virgola.
+function _pedCombo(targetId, voci, modo){
+  const t=document.getElementById(targetId); if(!t) return;
+  let sel=document.getElementById(targetId+'-scelta');
+  if(!sel){
+    sel=document.createElement('select'); sel.id=targetId+'-scelta';
+    t.parentNode.insertBefore(sel,t);
+    sel.onchange=()=>{
+      const o=sel.options[sel.selectedIndex];
+      if(o && o.value) _pedInserisci(t, o.dataset.testo||o.value, modo, [...sel.options].map(x=>x.dataset.testo||x.value).filter(Boolean));
+      sel.value='';
+    };
+    creaComboBox(sel,t);
+    t.setAttribute('autocomplete','off');
+    if(!t.placeholder) t.placeholder=t.tagName==='TEXTAREA'?'Scrivi oppure scegli dalla freccetta':'Scrivi o scegli';
+  }
+  sel.innerHTML='';
+  sel.add(new Option('',''));
+  (voci||[]).forEach(([lab,txt])=>{ if(!lab) return; const o=new Option(lab,lab); o.dataset.testo=txt==null?lab:txt; sel.add(o); });
+}
+function _pedInserisci(t, testo, modo, elenco){
+  const cur=(t.value||'').trim();
+  if(modo==='scelta' && (!cur || elenco.includes(cur))) t.value=testo;
+  else if(modo==='elenco'){
+    const voci=cur?cur.split(',').map(x=>x.trim()):[];
+    if(!voci.includes(testo)) t.value=cur?cur+', '+testo:testo;
+  }
+  else if(!cur) t.value=testo;
+  else appendComboText(t.id, testo);
+  t.dispatchEvent(new Event('input',{bubbles:true}));
+}
+const _PED_TENDINE_FISSE=['pd-stadio','pd-genitali-sel','pd-eco-sel'];
+// Una volta sola, prima di leggere/scrivere i dati: ogni <select id="pd-…">
+// diventa una casella di testo con lo stesso id (i dati salvati restano validi).
+function _pedConvertiTendine(){
+  document.querySelectorAll('#ped-panels select[id^="pd-"]').forEach(s=>{
+    if(_PED_TENDINE_FISSE.includes(s.id) || s.id.endsWith('-scelta')) return;
+    const inp=document.createElement('input');
+    inp.id=s.id;
+    const oc=s.getAttribute('onchange'); if(oc) inp.setAttribute('oninput',oc);
+    const voci=[...s.options].filter(o=>o.value).map(o=>{ const x=o.textContent.trim(); return [x,x]; });
+    s.replaceWith(inp);
+    _pedCombo(inp.id, voci, 'scelta');
+  });
+}
+document.addEventListener('DOMContentLoaded',()=>{ if(document.getElementById('ped-panels')) _pedConvertiTendine(); });
+const _pedVoci=obj=>Array.isArray(obj)?obj.map(x=>[x,x]):Object.entries(obj||{}).filter(([k])=>k);
+// Stadio di Tanner come testo libero: «B2 · bottone…», «B2», «2» → 'B2'
+function _pedTanner(campo, lettera){
+  const v=_pedVal(campo).toUpperCase();
+  const m=v.match(new RegExp('\\b'+lettera+'\\s*([1-5])\\b'))||v.match(/^([1-5])\b/);
+  return m?lettera+m[1]:'';
+}
+
+// ── Valori di riferimento di crescita (solo a schermo, mai in stampa) ──
+// WHO Child Growth Standards 2006 (0-5 anni) e WHO Growth Reference 2007
+// (5-19 anni), bambine: parametri LMS mese per mese (0-228 mesi), h = altezza
+// (lunghezza sotto i 2 anni) in cm, b = BMI in kg/m².
+const PED_WHO_LMS={"h":[[1.0,49.148,0.0379],[1.0,53.633,0.03641],[1.0,57.08,0.03568],[1.0,59.777,0.0352],[1.0,62.107,0.03486],[1.0,64.019,0.03463],[1.0,65.751,0.03448],[1.0,67.284,0.03441],[1.0,68.773,0.0344],[1.0,70.146,0.03444],[1.0,71.466,0.03452],[1.0,72.779,0.03464],[1.0,74.005,0.03479],[1.0,75.23,0.03496],[1.0,76.377,0.03514],[1.0,77.526,0.03534],[1.0,78.606,0.03555],[1.0,79.656,0.03576],[1.0,80.712,0.03598],[1.0,81.708,0.0362],[1.0,82.712,0.03643],[1.0,83.659,0.03665],[1.0,84.615,0.03689],[1.0,85.518,0.03711],[1.0,85.73,0.03764],[1.0,86.592,0.03786],[1.0,87.436,0.03808],[1.0,88.288,0.0383],[1.0,89.094,0.03851],[1.0,89.907,0.03872],[1.0,90.677,0.03893],[1.0,91.454,0.03913],[1.0,92.191,0.03933],[1.0,92.913,0.03952],[1.0,93.647,0.03971],[1.0,94.346,0.03989],[1.0,95.057,0.04007],[1.0,95.736,0.04024],[1.0,96.427,0.04041],[1.0,97.087,0.04057],[1.0,97.739,0.04073],[1.0,98.403,0.04089],[1.0,99.037,0.04105],[1.0,99.683,0.0412],[1.0,100.301,0.04135],[1.0,100.93,0.0415],[1.0,101.531,0.04164],[1.0,102.145,0.04179],[1.0,102.731,0.04193],[1.0,103.311,0.04206],[1.0,103.904,0.0422],[1.0,104.473,0.04233],[1.0,105.054,0.04247],[1.0,105.611,0.04259],[1.0,106.182,0.04272],[1.0,106.728,0.04285],[1.0,107.288,0.04298],[1.0,107.824,0.0431],[1.0,108.355,0.04322],[1.0,108.898,0.04335],[1.0,109.073,0.04346],[1.0,109.602,0.04355],[1.0,110.126,0.04364],[1.0,110.645,0.04373],[1.0,111.16,0.04382],[1.0,111.67,0.0439],[1.0,112.175,0.04399],[1.0,112.677,0.04407],[1.0,113.174,0.04415],[1.0,113.667,0.04423],[1.0,114.156,0.04431],[1.0,114.642,0.04439],[1.0,115.124,0.04447],[1.0,115.604,0.04454],[1.0,116.081,0.04461],[1.0,116.557,0.04469],[1.0,117.031,0.04475],[1.0,117.504,0.04482],[1.0,117.977,0.04489],[1.0,118.449,0.04495],[1.0,118.921,0.04502],[1.0,119.393,0.04508],[1.0,119.865,0.04514],[1.0,120.337,0.0452],[1.0,120.811,0.04525],[1.0,121.284,0.04531],[1.0,121.759,0.04536],[1.0,122.234,0.04542],[1.0,122.71,0.04547],[1.0,123.187,0.04551],[1.0,123.665,0.04556],[1.0,124.144,0.04561],[1.0,124.623,0.04565],[1.0,125.105,0.04569],[1.0,125.587,0.04573],[1.0,126.071,0.04577],[1.0,126.556,0.04581],[1.0,127.042,0.04585],[1.0,127.53,0.04588],[1.0,128.02,0.04591],[1.0,128.511,0.04594],[1.0,129.004,0.04597],[1.0,129.498,0.046],[1.0,129.993,0.04602],[1.0,130.49,0.04604],[1.0,130.989,0.04607],[1.0,131.489,0.04608],[1.0,131.991,0.0461],[1.0,132.494,0.04612],[1.0,132.999,0.04613],[1.0,133.505,0.04614],[1.0,134.012,0.04615],[1.0,134.52,0.04616],[1.0,135.03,0.04616],[1.0,135.541,0.04617],[1.0,136.053,0.04617],[1.0,136.567,0.04616],[1.0,137.082,0.04616],[1.0,137.599,0.04616],[1.0,138.117,0.04615],[1.0,138.636,0.04614],[1.0,139.157,0.04612],[1.0,139.68,0.04611],[1.0,140.205,0.04609],[1.0,140.731,0.04607],[1.0,141.259,0.04605],[1.0,141.789,0.04603],[1.0,142.321,0.046],[1.0,142.853,0.04597],[1.0,143.387,0.04594],[1.0,143.922,0.04591],[1.0,144.458,0.04588],[1.0,144.993,0.04584],[1.0,145.528,0.0458],[1.0,146.062,0.04576],[1.0,146.595,0.04571],[1.0,147.126,0.04567],[1.0,147.655,0.04562],[1.0,148.18,0.04557],[1.0,148.702,0.04552],[1.0,149.22,0.04546],[1.0,149.732,0.04541],[1.0,150.239,0.04535],[1.0,150.739,0.04529],[1.0,151.233,0.04523],[1.0,151.718,0.04516],[1.0,152.195,0.0451],[1.0,152.663,0.04503],[1.0,153.121,0.04497],[1.0,153.568,0.0449],[1.0,154.004,0.04483],[1.0,154.429,0.04476],[1.0,154.842,0.04468],[1.0,155.244,0.04461],[1.0,155.633,0.04454],[1.0,156.01,0.04446],[1.0,156.375,0.04439],[1.0,156.727,0.04431],[1.0,157.067,0.04423],[1.0,157.394,0.04415],[1.0,157.708,0.04408],[1.0,158.01,0.044],[1.0,158.3,0.04392],[1.0,158.577,0.04384],[1.0,158.843,0.04376],[1.0,159.096,0.04369],[1.0,159.338,0.04361],[1.0,159.569,0.04353],[1.0,159.789,0.04345],[1.0,159.998,0.04337],[1.0,160.197,0.0433],[1.0,160.386,0.04322],[1.0,160.564,0.04314],[1.0,160.733,0.04307],[1.0,160.893,0.04299],[1.0,161.043,0.04292],[1.0,161.185,0.04284],[1.0,161.318,0.04277],[1.0,161.442,0.0427],[1.0,161.56,0.04263],[1.0,161.669,0.04255],[1.0,161.772,0.04248],[1.0,161.867,0.04241],[1.0,161.956,0.04235],[1.0,162.039,0.04228],[1.0,162.116,0.04221],[1.0,162.188,0.04214],[1.0,162.254,0.04208],[1.0,162.315,0.04201],[1.0,162.372,0.04195],[1.0,162.424,0.04189],[1.0,162.472,0.04182],[1.0,162.516,0.04176],[1.0,162.556,0.0417],[1.0,162.593,0.04164],[1.0,162.628,0.04158],[1.0,162.659,0.04152],[1.0,162.689,0.04147],[1.0,162.716,0.04141],[1.0,162.743,0.04136],[1.0,162.767,0.0413],[1.0,162.79,0.04125],[1.0,162.813,0.04119],[1.0,162.834,0.04114],[1.0,162.855,0.04109],[1.0,162.874,0.04104],[1.0,162.893,0.04099],[1.0,162.912,0.04094],[1.0,162.93,0.04089],[1.0,162.948,0.04084],[1.0,162.965,0.0408],[1.0,162.982,0.04075],[1.0,162.998,0.04071],[1.0,163.014,0.04066],[1.0,163.03,0.04062],[1.0,163.045,0.04058],[1.0,163.06,0.04053],[1.0,163.073,0.04049],[1.0,163.086,0.04045],[1.0,163.098,0.04041],[1.0,163.109,0.04037],[1.0,163.119,0.04034],[1.0,163.128,0.0403],[1.0,163.136,0.04026],[1.0,163.142,0.04023],[1.0,163.147,0.04019],[1.0,163.151,0.04016],[1.0,163.153,0.04012],[1.0,163.155,0.04009]],"b":[[-0.0631,13.336,0.09272],[0.3481,14.542,0.09559],[0.1743,15.771,0.09371],[0.0652,16.353,0.09255],[-0.0197,16.672,0.09166],[-0.086,16.838,0.09096],[-0.1436,16.909,0.09035],[-0.1915,16.902,0.08984],[-0.2351,16.839,0.08938],[-0.2726,16.74,0.08898],[-0.3064,16.62,0.08862],[-0.3382,16.487,0.08827],[-0.3665,16.358,0.08797],[-0.3934,16.23,0.08768],[-0.4176,16.113,0.08741],[-0.441,16.001,0.08716],[-0.4623,15.902,0.08693],[-0.4823,15.811,0.08671],[-0.5018,15.726,0.0865],[-0.5197,15.652,0.08631],[-0.5374,15.585,0.08611],[-0.5536,15.528,0.08594],[-0.5697,15.478,0.08576],[-0.5846,15.438,0.0856],[-0.5684,15.688,0.08454],[-0.5684,15.659,0.08452],[-0.5684,15.631,0.08449],[-0.5684,15.604,0.08446],[-0.5684,15.578,0.08444],[-0.5684,15.552,0.08443],[-0.5684,15.528,0.08444],[-0.5684,15.503,0.08448],[-0.5684,15.48,0.08455],[-0.5684,15.457,0.08467],[-0.5684,15.435,0.08484],[-0.5684,15.416,0.08506],[-0.5684,15.397,0.08535],[-0.5684,15.38,0.08569],[-0.5684,15.364,0.08609],[-0.5684,15.349,0.08654],[-0.5684,15.336,0.08703],[-0.5684,15.323,0.08757],[-0.5684,15.312,0.08813],[-0.5684,15.301,0.08872],[-0.5684,15.291,0.08931],[-0.5684,15.281,0.08992],[-0.5684,15.273,0.0905],[-0.5684,15.266,0.0911],[-0.5684,15.26,0.09168],[-0.5684,15.256,0.09227],[-0.5684,15.252,0.09287],[-0.5684,15.25,0.09345],[-0.5684,15.25,0.09404],[-0.5684,15.25,0.0946],[-0.5684,15.252,0.09516],[-0.5684,15.254,0.09567],[-0.5684,15.258,0.09618],[-0.5684,15.261,0.09665],[-0.5684,15.265,0.09708],[-0.5684,15.27,0.0975],[-0.8702,15.245,0.09646],[-0.8886,15.244,0.09692],[-0.9068,15.243,0.09738],[-0.9248,15.243,0.09783],[-0.9427,15.244,0.09829],[-0.9605,15.245,0.09875],[-0.978,15.246,0.0992],[-0.9954,15.249,0.09966],[-1.0126,15.252,0.10012],[-1.0296,15.255,0.10058],[-1.0464,15.259,0.10104],[-1.063,15.264,0.10149],[-1.0794,15.27,0.10195],[-1.0956,15.276,0.10241],[-1.1115,15.283,0.10287],[-1.1272,15.291,0.10333],[-1.1427,15.3,0.10379],[-1.1579,15.309,0.10425],[-1.1728,15.32,0.10471],[-1.1875,15.331,0.10517],[-1.2019,15.344,0.10562],[-1.216,15.357,0.10608],[-1.2298,15.372,0.10654],[-1.2433,15.387,0.107],[-1.2565,15.404,0.10746],[-1.2693,15.421,0.10792],[-1.2819,15.44,0.10837],[-1.2941,15.459,0.10883],[-1.306,15.48,0.10929],[-1.3175,15.501,0.10974],[-1.3287,15.524,0.1102],[-1.3395,15.548,0.11065],[-1.3499,15.572,0.1111],[-1.36,15.598,0.11156],[-1.3697,15.625,0.11201],[-1.379,15.652,0.11246],[-1.388,15.681,0.11291],[-1.3966,15.711,0.11335],[-1.4047,15.742,0.1138],[-1.4125,15.773,0.11424],[-1.4199,15.806,0.11469],[-1.427,15.839,0.11513],[-1.4336,15.874,0.11557],[-1.4398,15.909,0.11601],[-1.4456,15.945,0.11644],[-1.4511,15.982,0.11688],[-1.4561,16.019,0.11731],[-1.4607,16.058,0.11774],[-1.465,16.096,0.11816],[-1.4688,16.136,0.11859],[-1.4723,16.176,0.11901],[-1.4753,16.217,0.11943],[-1.478,16.258,0.11985],[-1.4803,16.3,0.12026],[-1.4823,16.343,0.12067],[-1.4838,16.386,0.12108],[-1.485,16.43,0.12148],[-1.4859,16.475,0.12188],[-1.4864,16.52,0.12228],[-1.4866,16.566,0.12268],[-1.4864,16.613,0.12307],[-1.4859,16.661,0.12346],[-1.4851,16.71,0.12384],[-1.4839,16.759,0.12422],[-1.4825,16.81,0.1246],[-1.4807,16.861,0.12497],[-1.4787,16.914,0.12534],[-1.4763,16.967,0.12571],[-1.4737,17.021,0.12607],[-1.4708,17.076,0.12643],[-1.4677,17.132,0.12678],[-1.4642,17.188,0.12713],[-1.4606,17.246,0.12748],[-1.4567,17.304,0.12782],[-1.4526,17.364,0.12816],[-1.4482,17.424,0.12849],[-1.4436,17.485,0.12882],[-1.4389,17.546,0.12914],[-1.4339,17.609,0.12946],[-1.4288,17.672,0.12978],[-1.4235,17.736,0.13009],[-1.418,17.8,0.1304],[-1.4123,17.865,0.1307],[-1.4065,17.931,0.13099],[-1.4006,17.997,0.13129],[-1.3945,18.063,0.13158],[-1.3883,18.13,0.13186],[-1.3819,18.197,0.13214],[-1.3755,18.264,0.13241],[-1.3689,18.331,0.13268],[-1.3621,18.399,0.13295],[-1.3553,18.466,0.13321],[-1.3483,18.533,0.13347],[-1.3413,18.601,0.13372],[-1.3341,18.668,0.13397],[-1.3269,18.735,0.13421],[-1.3195,18.801,0.13445],[-1.3121,18.867,0.13469],[-1.3046,18.933,0.13492],[-1.297,18.999,0.13514],[-1.2894,19.064,0.13537],[-1.2816,19.129,0.13559],[-1.2739,19.193,0.1358],[-1.2661,19.257,0.13601],[-1.2583,19.32,0.13622],[-1.2504,19.382,0.13642],[-1.2425,19.444,0.13662],[-1.2345,19.505,0.13681],[-1.2266,19.565,0.137],[-1.2186,19.624,0.13719],[-1.2107,19.682,0.13738],[-1.2027,19.74,0.13756],[-1.1947,19.797,0.13774],[-1.1867,19.852,0.13791],[-1.1788,19.907,0.13808],[-1.1708,19.961,0.13825],[-1.1629,20.013,0.13841],[-1.1549,20.065,0.13858],[-1.147,20.115,0.13873],[-1.139,20.164,0.13889],[-1.1311,20.212,0.13904],[-1.1232,20.259,0.1392],[-1.1153,20.305,0.13934],[-1.1074,20.35,0.13949],[-1.0996,20.393,0.13963],[-1.0917,20.436,0.13977],[-1.0838,20.477,0.13991],[-1.076,20.517,0.14005],[-1.0681,20.556,0.14018],[-1.0603,20.594,0.14031],[-1.0525,20.631,0.14044],[-1.0447,20.666,0.14057],[-1.0368,20.701,0.1407],[-1.029,20.734,0.14082],[-1.0212,20.767,0.14094],[-1.0134,20.798,0.14106],[-1.0055,20.829,0.14118],[-0.9977,20.858,0.1413],[-0.9898,20.886,0.14142],[-0.9819,20.914,0.14153],[-0.974,20.94,0.14164],[-0.9661,20.966,0.14176],[-0.9582,20.99,0.14187],[-0.9503,21.014,0.14198],[-0.9423,21.037,0.14208],[-0.9344,21.059,0.14219],[-0.9264,21.08,0.1423],[-0.9184,21.101,0.1424],[-0.9104,21.121,0.1425],[-0.9024,21.14,0.14261],[-0.8944,21.159,0.14271],[-0.8863,21.177,0.14281],[-0.8783,21.194,0.14291],[-0.8703,21.212,0.14301],[-0.8623,21.228,0.14311],[-0.8542,21.244,0.1432],[-0.8462,21.26,0.1433],[-0.8382,21.276,0.1434],[-0.8301,21.291,0.14349],[-0.8221,21.305,0.14359],[-0.814,21.32,0.14368],[-0.806,21.334,0.14377],[-0.798,21.348,0.14386],[-0.7899,21.362,0.14396],[-0.7819,21.375,0.14405],[-0.7738,21.388,0.14414],[-0.7658,21.401,0.14423],[-0.7577,21.414,0.14432],[-0.7496,21.427,0.14441]]};
+const _pedLmsX=(l,z)=>{ const [L,M,S]=l; return Math.abs(L)<1e-9?M*Math.exp(S*z):M*Math.pow(1+L*S*z,1/L); };
+const _pedLmsZ=(l,x)=>{ const [L,M,S]=l; return Math.abs(L)<1e-9?Math.log(x/M)/S:(Math.pow(x/M,L)-1)/(L*S); };
+function _pedLms(tab, mesi){
+  if(mesi==null || mesi<0 || mesi>228) return null;
+  const a=Math.floor(mesi), b=Math.min(228,a+1), f=mesi-a, A=tab[a], B=tab[b];
+  return A.map((x,i)=>x+(B[i]-x)*f);
+}
+function _pedPercentile(z){ // da z a percentile (funzione di ripartizione normale)
+  const t=1/(1+0.2316419*Math.abs(z)), d=0.3989423*Math.exp(-z*z/2);
+  let p=d*t*(0.3193815+t*(-0.3565638+t*(1.781478+t*(-1.821256+t*1.330274))));
+  if(z>0) p=1-p; return p*100;
+}
+const _pedPc=z=>{ const p=_pedPercentile(z); return p<1?'< 1°':p>99?'> 99°':Math.round(p)+'°'; };
+// Età per i riferimenti, in mesi: dalla data di nascita, altrimenti dal campo Età.
+function _pedEtaRif(){
+  const m=_pedEtaMesi(); if(m!=null) return m;
+  const a=_pedNum(_pedVal('eta')); return a!=null?a*12+6:null;
+}
+function _pedEtaTesto(mesi){
+  const a=Math.floor(mesi/12), r=Math.round(mesi%12);
+  if(a<1) return mesi<1?'meno di 1 mese':`${Math.round(mesi)} mesi`;
+  return `${a} ann${a===1?'o':'i'}${r?` e ${r} mes${r===1?'e':'i'}`:''}`;
+}
+const _pedEsito=(cls,t)=>`<span class="pd-esito pd-esito-${cls}">${_escHtml(t)}</span>`;
+function pedRiferimentiCrescita(){
+  const box=document.getElementById('pd-crescita-rif'); if(!box) return;
+  const mesi=_pedEtaRif();
+  const h=_pedNum(_pedVal('altezza')), bmi=_pedNum(_pedVal('bmi'));
+  const f=(n)=>_pedFmt(n,1);
+  if(mesi==null){ box.innerHTML='<div class="pd-rif-tit">Valori di riferimento · solo a schermo</div>Inserisci la data di nascita della paziente (o l\'età) per vedere i valori normali di altezza e BMI.'; return; }
+  const righe=[];
+  if(mesi>228){
+    righe.push('<b>Oltre i 19 anni</b> si usano le soglie dell\'adulta.');
+    righe.push(`<b>BMI</b>: sottopeso &lt; 18,5 · normopeso 18,5–24,9 · sovrappeso 25–29,9 · obesità ≥ 30.`+
+      (bmi?` ${bmi<18.5?_pedEsito('pat','Sottopeso'):bmi<25?_pedEsito('ok','Normopeso'):bmi<30?_pedEsito('att','Sovrappeso'):_pedEsito('pat','Obesità')}`:''));
+  } else {
+    const lh=_pedLms(PED_WHO_LMS.h,mesi), lb=_pedLms(PED_WHO_LMS.b,mesi);
+    const h3=_pedLmsX(lh,-1.881), h97=_pedLmsX(lh,1.881), h50=_pedLmsX(lh,0);
+    let es='';
+    if(h){ const z=_pedLmsZ(lh,h); es=' '+(z< -1.881?_pedEsito('pat','Bassa statura · '+_pedPc(z)+' pc'):z>1.881?_pedEsito('att','Alta statura · '+_pedPc(z)+' pc'):_pedEsito('ok','Normale · '+_pedPc(z)+' pc')); }
+    righe.push(`<b>${mesi<24?'Lunghezza':'Altezza'}</b>: normale tra 3° e 97° percentile = <b>${f(h3)}–${f(h97)} cm</b> (mediana ${f(h50)}) · sotto ${f(h3)} bassa statura · sopra ${f(h97)} alta statura.${es}`);
+    // BMI: soglie WHO in deviazioni standard (z-score)
+    const b=z=>f(_pedLmsX(lb,z));
+    let testo, esB='';
+    const zb=bmi?_pedLmsZ(lb,bmi):null;
+    if(mesi>=60){
+      testo=`magrezza grave &lt; ${b(-3)} · magrezza &lt; ${b(-2)} · <b>normopeso ${b(-2)}–${b(1)}</b> · sovrappeso ${b(1)}–${b(2)} · obesità &gt; ${b(2)}`;
+      if(zb!=null) esB=zb< -3?_pedEsito('pat','Magrezza grave'):zb< -2?_pedEsito('pat','Magrezza'):zb<=1?_pedEsito('ok','Normopeso'):zb<=2?_pedEsito('att','Sovrappeso'):_pedEsito('pat','Obesità');
+    } else {
+      testo=`deperimento &lt; ${b(-2)} · <b>normopeso ${b(-2)}–${b(1)}</b> · a rischio di sovrappeso ${b(1)}–${b(2)} · sovrappeso ${b(2)}–${b(3)} · obesità &gt; ${b(3)}`;
+      if(zb!=null) esB=zb< -2?_pedEsito('pat','Deperimento'):zb<=1?_pedEsito('ok','Normopeso'):zb<=2?_pedEsito('att','A rischio di sovrappeso'):zb<=3?_pedEsito('att','Sovrappeso'):_pedEsito('pat','Obesità');
+    }
+    righe.push(`<b>BMI</b> (kg/m²): ${testo}.${esB?' '+esB+' '+_pedPc(zb)+' pc':''}`);
+  }
+  box.innerHTML=`<div class="pd-rif-tit">Valori di riferimento per ${_escHtml(_pedEtaTesto(Math.min(mesi,240)))} · solo a schermo, non vanno nel referto</div>`+
+    righe.map(r=>`<div class="pd-rif-riga">${r}</div>`).join('')+
+    `<div class="pd-rif-riga" style="color:var(--label4);font-size:.7rem">Fonte: WHO Child Growth Standards 2006 (0-5 anni) e WHO Growth Reference 2007 (5-19 anni), femmine. Nelle minorenni il BMI si valuta sui percentili per età, non sulle soglie dell'adulta.</div>`;
+}
+// Telarca, pubarca, menarca: intervallo normale accanto al campo con esito.
+// Fonti: ACOG Committee Opinion 651; Consensus pubertà precoce (Carel 2009; Bangalore Krishna 2019); Palmert & Dunkel, NEJM 2012 (ritardo puberale).
+const PED_RIF_PUBERTA={
+  telarca:{min:8,max:13,testo:'Normale 8–13 anni (media 10)',prima:'< 8 anni: pubertà precoce',dopo:'assente a 13 anni: ritardo puberale'},
+  pubarca:{min:8,max:14,testo:'Normale 8–14 anni (media 10,5-11)',prima:'< 8 anni: pubarca precoce',dopo:'assente a 14 anni: da valutare'},
+  menarca:{min:10,max:15,testo:'Normale 10–15 anni (media 12-13)',prima:'< 10 anni: menarca precoce',dopo:'assente a 15 anni o 3 anni dopo il telarca: amenorrea primaria'}
+};
+function pedRiferimentiPuberta(){
+  const eta=(()=>{ const m=_pedEtaMesi(); return m!=null?m/12:_pedNum(_pedVal('eta')); })();
+  const telarca=_pedNum(_pedVal('telarca'));
+  Object.entries(PED_RIF_PUBERTA).forEach(([k,R])=>{
+    const el=document.getElementById('pdr-'+k); if(!el) return;
+    const txt=_pedVal(k), n=_pedNum(txt);
+    const assente=!!txt && /non|assente|ancora|^no\b|nega/i.test(txt);
+    let es='';
+    if(n!=null && !assente){
+      es= n<R.min?_pedEsito('pat','Anticipato'): n>R.max+1?_pedEsito('pat','Tardivo'): n>R.max?_pedEsito('att','Ai limiti'):_pedEsito('ok','Normale');
+    } else if(eta!=null && assente){
+      const tardi = eta>=R.max || (k==='menarca' && telarca!=null && eta-telarca>=3);
+      es= tardi?_pedEsito('pat','Assente oltre il limite'):_pedEsito('ok','Non ancora: atteso entro '+R.max+' anni');
+    }
+    el.innerHTML=`${es?es+'<br>':''}<b>${_escHtml(R.testo)}</b> · ${_escHtml(R.prima)} · ${_escHtml(R.dopo)}`;
+  });
+}
+
+// ── Tavola degli stadi di Tanner (disegni schematici originali) ──
+const PED_TANNER_B=[
+  ['B1','Prepuberale: solo la papilla è rilevata','M34 14 L34 47 Q38 47 38 50 Q38 53 34 53 L34 88'],
+  ['B2','Bottone mammario: piccolo rilievo, areola allargata','M34 14 C34 34 36 40 43 44 Q47 46 48 50 Q47 54 43 56 C36 60 34 64 34 74 L34 88'],
+  ['B3','Seno e areola più grandi, contorno unico','M34 12 C38 28 56 36 59 47 Q61 48 61 50 Q61 52 59 53 C56 62 46 68 34 70 L34 88'],
+  ['B4','Areola e papilla formano un secondo rilievo','M34 12 C38 26 54 34 58 42 Q65 43 67 50 Q65 57 58 58 C54 66 46 70 34 72 L34 88'],
+  ['B5','Seno adulto: l\'areola torna sul contorno','M34 10 C40 26 64 34 67 48 Q69 49 69 51 Q69 53 67 54 C65 68 50 76 34 78 L34 88']
+];
+const PED_TANNER_PH=[
+  ['PH1','Assenti (solo peluria come sull\'addome)',0,0,0],
+  ['PH2','Pochi peli lunghi e sottili, lungo le grandi labbra',10,68,0],
+  ['PH3','Più scuri e ricci, si estendono sul pube',40,56,0],
+  ['PH4','Tipo adulto ma su un\'area più piccola, non sulle cosce',95,46,0],
+  ['PH5','Adulto, triangolo esteso alla faccia interna delle cosce',140,42,1]
+];
+function _pedSvgSeno(d){
+  return `<svg viewBox="0 0 100 100" aria-hidden="true"><line x1="34" y1="6" x2="34" y2="94" stroke="currentColor" stroke-width="1" stroke-dasharray="3 3" opacity=".45"/><path d="${d}" fill="rgba(13,110,120,.10)" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/><text x="8" y="97" font-size="7" fill="currentColor" opacity=".55">profilo</text></svg>`;
+}
+function _pedSvgPeli(n, top, cosce){
+  // contorno schematico del basso ventre (vista frontale) + tratti che rappresentano i peli
+  let peli='', seme=7;
+  const rnd=()=>{ seme=(seme*9301+49297)%233280; return seme/233280; };
+  const k=n<15?0.12:n<50?0.55:1;          // quanto del triangolo pubico è coperto
+  for(let i=0;i<n;i++){
+    const r=rnd(), y=top+(n<50?Math.sqrt(r):Math.pow(r,0.8))*(83-top); // nei primi stadi più fitti in basso
+    const meta=Math.max(1.5,(84-y)/44*28*k);
+    const x=50+(rnd()*2-1)*meta;
+    const lung=n<15?6.5:3.4, a=rnd()*1.4-0.7;
+    peli+=`<path d="M${x.toFixed(1)} ${y.toFixed(1)} q${(lung*0.5+a).toFixed(1)} ${(-lung*0.5).toFixed(1)} ${(a*1.5).toFixed(1)} ${(-lung).toFixed(1)}"/>`;
+  }
+  if(cosce) for(let i=0;i<18;i++){ const sx=i%2?1:-1, y=50+rnd()*22, x=50+sx*(25+rnd()*8+(y-50)*0.1); peli+=`<path d="M${x.toFixed(1)} ${y.toFixed(1)} q${(sx*1.6).toFixed(1)} -1.6 ${(sx*0.6).toFixed(1)} -3.2"/>`; }
+  return `<svg viewBox="0 0 100 100" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" opacity=".7"><path d="M12 6 C16 40 18 56 20 94"/><path d="M88 6 C84 40 82 56 80 94"/><path d="M22 40 C34 60 44 74 50 84 C56 74 66 60 78 40"/><path d="M50 82 L50 96"/><path d="M30 37 Q50 33 70 37" opacity=".35"/></g><g fill="none" stroke="#6b4f3a" stroke-width="1" stroke-linecap="round">${peli}</g></svg>`;
+}
+function pedApriTavolaTanner(){
+  document.getElementById('modal-tanner')?.remove();
+  const sb=_pedTanner('tanner-b','B'), sp=_pedTanner('tanner-ph','PH');
+  const cella=(campo,[id,txt],svg,scelto)=>`<button type="button" class="pd-tanner-cella${scelto===id?' scelto':''}" data-campo="${campo}" data-id="${id}">${svg}<b>${id}</b><span>${_escHtml(txt)}</span></button>`;
+  const ov=document.createElement('div'); ov.className='overlay show'; ov.id='modal-tanner';
+  ov.innerHTML=`<div class="modal-sm" style="width:920px;max-width:96vw;max-height:92vh;overflow-y:auto">
+    <h3>🌱 Stadi puberali di Tanner</h3>
+    <p style="color:var(--label4);font-size:.82rem;margin:4px 0 14px">Disegni schematici di riferimento. Tocca uno stadio per inserirlo nella visita; il testo resta modificabile.</p>
+    <div class="pd-rif-tit">Seno (B) · profilo laterale</div>
+    <div class="pd-tanner-griglia">${PED_TANNER_B.map(x=>cella('tanner-b',x,_pedSvgSeno(x[2]),sb)).join('')}</div>
+    <div class="pd-rif-tit" style="margin-top:16px">Peli pubici (PH) · vista frontale</div>
+    <div class="pd-tanner-griglia">${PED_TANNER_PH.map(x=>cella('tanner-ph',x,_pedSvgPeli(x[2],x[3],x[4]),sp)).join('')}</div>
+    <div style="font-size:.72rem;color:var(--label4);margin-top:12px;line-height:1.45">Età media nelle bambine: B2 (telarca) circa 10 anni, PH2 (pubarca) circa 10,5-11 anni, menarca circa 12-13 anni, di solito in B4. Classificazione di Marshall e Tanner (1969).</div>
+    <div style="display:flex;justify-content:flex-end;margin-top:14px"><button class="btn btn-ghost" id="tanner-chiudi">Chiudi</button></div>
+  </div>`;
+  document.body.appendChild(ov);
+  ov.addEventListener('click',e=>{ if(e.target===ov) ov.remove(); });
+  ov.querySelector('#tanner-chiudi').onclick=()=>ov.remove();
+  ov.querySelectorAll('.pd-tanner-cella').forEach(b=>b.onclick=()=>{
+    const campo=b.dataset.campo, el=_pedEl(campo); if(!el) return;
+    const lista=campo==='tanner-b'?PED_TANNER_B:PED_TANNER_PH;
+    const voce=lista.find(x=>x[0]===b.dataset.id);
+    // stesso testo dell'elenco a tendina del campo
+    const opz=[...(document.getElementById('pd-'+campo+'-scelta')?.options||[])].map(o=>o.value).find(t=>t.startsWith(voce[0]+' '));
+    el.value=opz||voce[0]+' · '+voce[1].toLowerCase();
+    el.dispatchEvent(new Event('input',{bubbles:true}));
+    ov.querySelectorAll(`.pd-tanner-cella[data-campo="${campo}"]`).forEach(x=>x.classList.toggle('scelto',x===b));
+  });
+}
+
 function initPedSelects(){
+  _pedConvertiTendine();
+  // Le tendine originali restano nella pagina, nascoste: servono all'elenco
+  // delle «Frasi rapide» per sapere dove si trova ogni sezione.
   fillGDSelect('pd-genitali-sel', Object.keys(GD.pedGenitali));
   fillGDSelect('pd-eco-sel', Object.keys(GD.pedEcografia));
-  fillGDMacro('pd-motivo-btns', GD.pedMotivo, 'pd-motivo');
-  fillGDMacro('pd-esame-generale-btns', GD.pedEsameGenerale, 'pd-esame-generale');
-  fillGDMacro('pd-conclusioni-btns', GD.pedConclusioni, 'pd-conclusioni');
-  fillGDMacro('pd-esami-richiesti-btns', GD.pedEsamiRichiesti, 'pd-esami-richiesti');
-  fillGDMacro('pd-terapia-btns', GD.pedTerapia, 'pd-terapia');
-  _pedPulsanti('pd-famil-btns', GD.pedFamiliarita, 'pd-familiarita');
-  _pedPulsanti('pd-emorragica-btns', GD.pedEmorragica, 'pd-emorragica');
+  ['pd-genitali-sel','pd-eco-sel'].forEach(id=>{ const g=document.getElementById(id)?.closest('.form-group'); if(g) g.style.display='none'; });
+  ['pd-motivo-btns','pd-esame-generale-btns','pd-conclusioni-btns','pd-esami-richiesti-btns','pd-terapia-btns','pd-famil-btns','pd-emorragica-btns']
+    .forEach(id=>{ const c=document.getElementById(id); if(c){ c.innerHTML=''; c.style.display='none'; } });
+  _pedCombo('pd-genitali', _pedVoci(GD.pedGenitali), 'testo');
+  _pedCombo('pd-ecografia', _pedVoci(GD.pedEcografia), 'testo');
+  _pedCombo('pd-motivo', _pedVoci(GD.pedMotivo), 'testo');
+  _pedCombo('pd-esame-generale', _pedVoci(GD.pedEsameGenerale), 'testo');
+  _pedCombo('pd-conclusioni', _pedVoci(GD.pedConclusioni), 'testo');
+  _pedCombo('pd-esami-richiesti', _pedVoci(GD.pedEsamiRichiesti), 'testo');
+  _pedCombo('pd-terapia', _pedVoci(GD.pedTerapia), 'testo');
+  _pedCombo('pd-familiarita', _pedVoci(GD.pedFamiliarita), 'elenco');
+  _pedCombo('pd-emorragica', _pedVoci(GD.pedEmorragica), 'elenco');
   const lista=document.getElementById('pd-sospetti-lista');
   if(lista) lista.innerHTML=PED_ESAMI.map(s=>`<label style="display:flex;gap:8px;align-items:flex-start;cursor:pointer;padding:8px 10px;border:1px solid var(--separator);border-radius:8px;font-size:.84rem"><input type="checkbox" class="pd-sosp" value="${s.id}" onchange="pedAggiornaSospetti()" style="width:16px;height:16px;margin-top:1px;flex-shrink:0">${_escHtml(s.nome)}</label>`).join('');
   pedRenderRiferimenti();
 }
-// Pulsanti che aggiungono/tolgono una voce in un campo di testo (come la familiarità)
-function _pedPulsanti(contId, voci, taId){
-  const c=document.getElementById(contId); if(!c) return;
-  c.innerHTML='';
-  const ta=document.getElementById(taId);
-  (voci||[]).forEach(v=>{
-    const b=document.createElement('button');
-    b.type='button'; b.className='macro-btn'; b.textContent=v;
-    if(ta && ta.value.split(',').map(s=>s.trim()).includes(v)) b.classList.add('active');
-    b.onclick=()=>{
-      b.classList.toggle('active');
-      if(b.classList.contains('active')) ta.value+=(ta.value?', ':'')+v;
-      else ta.value=ta.value.split(',').map(s=>s.trim()).filter(s=>s!==v).join(', ');
-      if(typeof bozzaTocca==='function') bozzaTocca();
-    };
-    c.appendChild(b);
-  });
-}
 function getPedData(){
+  _pedConvertiTendine();
   const d={};
   PED_FIELDS.forEach(f=>{ const el=_pedEl(f); if(el) d[f]=el.value; });
   d['consenso-gen']=!!_pedEl('consenso-gen')?.checked;
@@ -13005,6 +13250,7 @@ function getPedData(){
 }
 function setPedData(data){
   if(!data) return;
+  _pedConvertiTendine();
   PED_FIELDS.forEach(f=>{ const el=_pedEl(f); if(el && data[f]!==undefined) el.value=data[f]; });
   if(data['consenso-gen']!==undefined && _pedEl('consenso-gen')) _pedEl('consenso-gen').checked=!!data['consenso-gen'];
   if(data.assenso!==undefined && _pedEl('assenso')) _pedEl('assenso').checked=!!data.assenso;
@@ -13049,7 +13295,7 @@ function pedStadio(){
   if(scelto && PED_RIF[scelto]) return {id:scelto, auto:false};
   const mesi=_pedEtaMesi();
   const eta=_pedNum(_pedVal('eta'));
-  const b=_pedVal('tanner-b');
+  const b=_pedTanner('tanner-b','B');
   if(mesi!=null && mesi<3) return {id:'neonatale', auto:true};
   if(_pedHaMenarca()) return {id:'postmenarcale', auto:true};
   if(b==='B1') return {id:'prepuberale', auto:true};
@@ -13120,10 +13366,12 @@ function pedRicalcola(){
   const box=document.getElementById('pd-eco-avvisi');
   if(box){ box.innerHTML=avvisi.map(a=>'⚠️ '+_escHtml(a)).join('<br>'); box.style.display=avvisi.length?'block':'none'; }
   _pedAvvisiAnamnesi();
+  pedRiferimentiCrescita();
+  pedRiferimentiPuberta();
 }
 // Segnali d'allarme dall'anamnesi (ACOG 651): pubertà precoce/tardiva e ciclo.
 function _pedAvvisiAnamnesi(){
-  const eta=_pedNum(_pedVal('eta')), b=_pedVal('tanner-b'), tel=_pedNum(_pedVal('telarca'));
+  const eta=_pedNum(_pedVal('eta')), b=_pedTanner('tanner-b','B'), tel=_pedNum(_pedVal('telarca'));
   const men=_pedHaMenarca(), etaMen=_pedNum(_pedVal('menarca'));
   const pub=[];
   if(tel!=null && tel<8) pub.push('Telarca prima degli 8 anni: valutare pubertà precoce.');
@@ -13146,8 +13394,6 @@ function _pedAvvisiAnamnesi(){
   }
   const dur=_pedNum(_pedVal('ciclo-durata'));
   if(dur!=null && dur>7) cic.push('Flusso oltre 7 giorni: valutare emocromo, ferritina e storia emorragica.');
-  const pbac=_pedNum(_pedVal('pbac'));
-  if(pbac!=null && pbac>100) cic.push('PBAC > 100: flusso mestruale abbondante.');
   const ca=document.getElementById('pd-ciclo-avviso');
   if(ca){ ca.innerHTML=cic.map(x=>(x.startsWith('Primo')?'ℹ️ ':'⚠️ ')+_escHtml(x)).join('<br>'); ca.style.display=cic.length?'block':'none'; }
 }
@@ -14470,7 +14716,7 @@ function renderRicettario(){
     return;
   }
 
-  const TIPO_ICON={gyno:'🌸',ob:'🤰',eco:'🖥️',gen:'🩺',pr:'🔍',ped:'🎀'};
+  const TIPO_ICON={gyno:'🌸',ob:'🤰',eco:'🖥️',gen:'🩺',pr:'🔍',ped:'👧'};
   c.innerHTML=filtrate.map(r=>{
     const apri=r.v?`apriRicettarioVisitaGlobale(${r.p.id},${r.v.id})`:`apriRicettaPazienteGlobale(${r.p.id},'${r.r.id}')`;
     const stampaDiretta=r.v?`stampaRicettaDiVisita(${r.p.id},${r.v.id})`:`stampaRicettaDiPaziente(${r.p.id},'${r.r.id}')`;
@@ -15134,7 +15380,7 @@ function _getRefertoSezioniBase(v){
     const d=v.pedData||{};
     const bmi=d.bmi?d.bmi+' kg/m²':'';
     const ciclo=[d['ciclo-andamento'],d['ciclo-intervallo']?'ogni '+d['ciclo-intervallo']+' giorni':'',d['ciclo-durata']?'durata '+d['ciclo-durata']+' giorni':''].map(_refMinuscola).filter(Boolean).join(', ');
-    const tanner=[d['tanner-b'],d['tanner-ph']].filter(Boolean).join(' ');
+    const tanner=[d['tanner-b'],d['tanner-ph']].filter(Boolean).join('; ');
     const consenso=d['consenso-gen']===false?'':'Il genitore/tutore richiede l\'esame e firma il consenso informato.';
     const assenso=d.assenso===false?'':'La paziente è stata informata con parole adatte alla sua età e acconsente. Non eseguite visita con speculum né esplorazione bimanuale.';
     const ov=(k)=>{
@@ -15613,6 +15859,22 @@ function stampaRiepilogoGravidanza(pazId, gravidanzaId){
   w.document.close();
 }
 
+// Curve di crescita dallo storico: per l'ecografia ostetrica (come prima) e
+// per la visita ostetrica con biometria fetale (tutte le visite ostetriche
+// della stessa gravidanza).
+function visitaHaCurve(v){
+  if(!v) return false;
+  if(v.tipo==='eco') return true;
+  if(v.tipo!=='ob') return false;
+  const o=v.obData||{};
+  return !!(o['bio-epoca'] && ['bio-bpd','bio-hc','bio-ac','bio-fl','bio-peso'].some(k=>o[k] && String(o[k]).trim()));
+}
+function apriCurveVisita(pazId, vid){
+  const p=DB.pazienti.find(x=>x.id===pazId), v=p&&p.visite.find(x=>x.id===vid);
+  if(!v) return;
+  if(v.tipo==='ob') apriCurveCrescitaDaOb(pazId, v.gravidanzaId||null, null);
+  else apriCurveCrescita(pazId, vid);
+}
 function apriCurveCrescita(pazId, vid){
   const p=DB.pazienti.find(x=>x.id===pazId);
   const v=p?.visite.find(x=>x.id===vid);
@@ -15778,9 +16040,9 @@ function visualizzaVisita(vid){
   document.getElementById('vv-body').innerHTML=buildRefertoView(v);
   document.getElementById('vv-print-btn').onclick=()=>{closeModal('view-visita');stampa(vid);};
   const curveBtn=document.getElementById('vv-curve-btn');
-  if(v.tipo==='eco'){
+  if(visitaHaCurve(v)){
     curveBtn.style.display='inline-flex';
-    curveBtn.onclick=()=>{closeModal('view-visita');apriCurveCrescita(p.id,v.id);};
+    curveBtn.onclick=()=>{closeModal('view-visita');apriCurveVisita(p.id,v.id);};
   }else{
     curveBtn.style.display='none';
   }
@@ -16840,9 +17102,15 @@ globe:'<circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3a14 14 0 0 1 0 18M12
 euro:'<path d="M18 7a6 6 0 1 0 0 10M4 10h9M4 14h9"/>',
 disc:'<circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="2.500"/>',
 tablet:'<rect x="5" y="2" width="14" height="20" rx="2"/><path d="M11 18h2"/>',
-dot:'<circle cx="12" cy="12" r="6" stroke="none"/>'
+dot:'<circle cx="12" cy="12" r="6" stroke="none"/>',
+// Visita ginecologica: utero stilizzato con tube e ovaie
+utero:'<path d="M8.5 7.5h7c0 4.6-1.3 7.1-2.6 8.1V19h-1.8v-3.4C9.8 14.6 8.5 12.1 8.5 7.5z"/><path d="M8.5 8.2C7 6 4.700 5.600 3.300 7.300M15.5 8.2C17 6 19.300 5.600 20.700 7.300"/><circle cx="3.600" cy="10.300" r="1.600"/><circle cx="20.400" cy="10.300" r="1.600"/>',
+// Visita ostetrica: bebè sorridente con il ciuffetto
+bebe:'<circle cx="12" cy="13" r="7.500"/><path d="M12 5.500c-1.600-1.200-1-3.300.900-3.200"/><path d="M8.300 12.300q1.100 1.200 2.200 0M13.500 12.300q1.100 1.200 2.200 0M10 16.200q2 1.500 4 0"/><path d="M4.600 12.200a1.300 1.300 0 0 0 0 2.300M19.400 12.200a1.300 1.300 0 0 1 0 2.300"/>',
+// Visita ginecologica pediatrica: bambina stilizzata
+bambina:'<circle cx="12" cy="5.500" r="2.700"/><path d="M9.400 4.600c-1.600-.400-2.600.500-2.700 2M14.600 4.600c1.600-.400 2.600.500 2.700 2"/><path d="M12 9.400 7.800 18h8.400z"/><path d="M10.300 18v3.200M13.700 18v3.200M9.800 12.300l-2.300 2.200M14.200 12.300l2.300 2.200"/>'
 };
-const M={'🆕':'plus','ℹ️':'info','ℹ':'info','🏠':'home','👩‍⚕️':'user','👨‍⚕️':'user','🧑‍⚕️':'user','👤':'user','👩':'user','👥':'users','👪':'users','🚻':'users','🕘':'clock','🕐':'clock','⏳':'clock','⏱️':'clock','📅':'calendar','🗓️':'calendar','📆':'calendar','➕':'plus','🧾':'file','📄':'file','📑':'file','🗒️':'file','📜':'file','📓':'book','📚':'book','📋':'clipboard','✍️':'pen','✏️':'pen','📝':'pen','📧':'mail','✉️':'mail','📭':'mail','📖':'book','💊':'pill','🧮':'calc','🔢':'calc','🗄️':'db','⚙️':'settings','🧰':'settings','🔍':'search','🔎':'search','🔦':'search','🖨️':'printer','💾':'save','👁️':'eye','🔒':'lock','🔐':'lock','🔓':'unlock','⚠️':'alert','🚨':'alert','📞':'phone','🪪':'id','🌙':'moon','☀️':'sun','🛡️':'shield','⬇':'download','⬇️':'download','📤':'upload','⬆️':'arrowup','💳':'card','🩺':'stetho','🌸':'visita','🤰':'baby','👶':'baby','🔬':'flask','🧪':'flask','🧫':'flask','🦠':'flask','🩸':'drop','➖':'minus','🎭':'info','💡':'bulb','📊':'chart','📈':'trend','🖥️':'monitor','📡':'monitor','📦':'box','🧩':'box','✅':'check','✔️':'check','❌':'x','🚫':'ban','⭕':'ban','🔑':'key','↺':'refresh','↻':'refresh','🔄':'refresh','🚪':'logout','🗑️':'trash','📁':'folder','📂':'folder','🗂️':'folder','🔔':'bell','📢':'bell','📎':'clip','🔗':'link','📏':'ruler','📐':'ruler','💬':'msg','🎯':'target','🌿':'leaf','🌱':'leaf','🌳':'leaf','📌':'pin','☁️':'cloud','🎨':'palette','⚖️':'scale','🖼️':'image','🏥':'building','🌐':'globe','💶':'euro','💰':'euro','💿':'disc','📘':'book','📱':'tablet','🔴':'dot ic-rosso','🟢':'dot ic-verde','🔵':'dot ic-blu','🟡':'dot ic-giallo','🟠':'dot ic-giallo'};
+const M={'🆕':'plus','ℹ️':'info','ℹ':'info','🏠':'home','👩‍⚕️':'user','👨‍⚕️':'user','🧑‍⚕️':'user','👤':'user','👩':'user','👥':'users','👪':'users','🚻':'users','🕘':'clock','🕐':'clock','⏳':'clock','⏱️':'clock','📅':'calendar','🗓️':'calendar','📆':'calendar','➕':'plus','🧾':'file','📄':'file','📑':'file','🗒️':'file','📜':'file','📓':'book','📚':'book','📋':'clipboard','✍️':'pen','✏️':'pen','📝':'pen','📧':'mail','✉️':'mail','📭':'mail','📖':'book','💊':'pill','🧮':'calc','🔢':'calc','🗄️':'db','⚙️':'settings','🧰':'settings','🔍':'search','🔎':'search','🔦':'search','🖨️':'printer','💾':'save','👁️':'eye','🔒':'lock','🔐':'lock','🔓':'unlock','⚠️':'alert','🚨':'alert','📞':'phone','🪪':'id','🌙':'moon','☀️':'sun','🛡️':'shield','⬇':'download','⬇️':'download','📤':'upload','⬆️':'arrowup','💳':'card','🩺':'stetho','🌸':'utero','🤰':'bebe','👶':'bebe','👧':'bambina','🔬':'flask','🧪':'flask','🧫':'flask','🦠':'flask','🩸':'drop','➖':'minus','🎭':'info','💡':'bulb','📊':'chart','📈':'trend','🖥️':'monitor','📡':'monitor','📦':'box','🧩':'box','✅':'check','✔️':'check','❌':'x','🚫':'ban','⭕':'ban','🔑':'key','↺':'refresh','↻':'refresh','🔄':'refresh','🚪':'logout','🗑️':'trash','📁':'folder','📂':'folder','🗂️':'folder','🔔':'bell','📢':'bell','📎':'clip','🔗':'link','📏':'ruler','📐':'ruler','💬':'msg','🎯':'target','🌿':'leaf','🌱':'leaf','🌳':'leaf','📌':'pin','☁️':'cloud','🎨':'palette','⚖️':'scale','🖼️':'image','🏥':'building','🌐':'globe','💶':'euro','💰':'euro','💿':'disc','📘':'book','📱':'tablet','🔴':'dot ic-rosso','🟢':'dot ic-verde','🔵':'dot ic-blu','🟡':'dot ic-giallo','🟠':'dot ic-giallo'};
 const svg=k=>{ const [n,c]=k.split(' '); return '<svg class="ic'+(c?' '+c:'')+'" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'+P[n].replace(/(\.\d)00/g,'$1')+'</svg>'; };
 const re=/(\p{Extended_Pictographic}(?:️|‍\p{Extended_Pictographic})*️?|[↺↻])/gu;
 const icona=e=>M[e]||M[e.replace(/️/g,'')]||M[e+'️'];
