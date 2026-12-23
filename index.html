@@ -8126,7 +8126,14 @@ async function _applicaContenutiSenzaProfilo(uid){
 // aggiornamentoRichiesto {versione, quando}. L'app desktop scarica l'ultima
 // versione in sottofondo (comando Rust aggiornamento_scarica, installer firmato)
 // e poi chiede al medico il momento giusto per riavviarsi, così non si perde
-// una visita che sta scrivendo. Esito per il portale in aggiornamentoEsito.
+// una visita che sta scrivendo. Esito per il portale in
+// dispositivi.<pc|tablet>.esito: PC e tablet dello stesso medico rispondono
+// ognuno per conto suo (dalla 1.9.7; prima c'era un solo aggiornamentoEsito).
+// Chiave del dispositivo nel profilo: 'windows' (PC) o 'android' (tablet).
+function _chiaveDispositivo(){ return /Android/i.test(navigator.userAgent) ? 'android' : 'windows'; }
+function _scriviEsito(ref, esito){
+  return ref.update({ ['dispositivi.'+_chiaveDispositivo()+'.esito']: esito }).catch(()=>{});
+}
 let _aggStato = '';            // '', 'scarico', 'pronto'
 let _aggRichiesta = '';        // «quando» della richiesta in lavorazione
 let _aggRimando = null;
@@ -8140,7 +8147,7 @@ async function controllaAggiornamentoRemoto(d, ref){
   const T = window.__TAURI__;
   if(!r || !r.versione || !r.quando || !T || !T.core || !T.app) return;
   if(_aggStato && _aggRichiesta===r.quando) return;            // già in corso o pronta
-  const esito = d.aggiornamentoEsito;
+  const esito = ((d.dispositivi||{})[_chiaveDispositivo()]||{}).esito;
   if(esito && esito.richiesta===r.quando && esito.stato==='errore' && _aggRichiesta===r.quando) return; // riprova al prossimo avvio
   // Il posto si prende subito, prima di qualunque attesa: all'accesso questa
   // funzione parte due volte quasi insieme (profilo + onSnapshot) e prima
@@ -8148,7 +8155,7 @@ async function controllaAggiornamentoRemoto(d, ref){
   _aggStato='scarico'; _aggRichiesta=r.quando;
   let attuale=''; try{ attuale = await T.app.getVersion(); }catch(e){ _aggStato=''; return; }
   if(!_versioneMinore(attuale, r.versione)){ _aggStato=''; return; }   // già aggiornata
-  const scrivi = (stato, extra) => ref.update({ aggiornamentoEsito: Object.assign({ richiesta:r.quando, stato, quando:new Date().toISOString(), da:attuale }, extra||{}) }).catch(()=>{});
+  const scrivi = (stato, extra) => _scriviEsito(ref, Object.assign({ richiesta:r.quando, stato, quando:new Date().toISOString(), da:attuale }, extra||{}));
   scrivi('scarico');
   try{
     // Sul tablet Android lo scaricamento lo fa il bridge (gsAggiornamentoScarica)
@@ -8193,7 +8200,7 @@ async function installaAggiornamento(){
     btn.disabled = false; btn.textContent = '⬆️ Aggiorna ora';
     closeModal('modal-aggiornamento'); _aggStato='';
     alert('Aggiornamento non riuscito: '+(e && e.message || e)+'\n\nRiprova più tardi o avvisa l\'amministratore.');
-    try{ if(gsDb && gsCurrentUser) gsDb.collection('utenti').doc(gsCurrentUser.uid).update({ aggiornamentoEsito:{ richiesta:_aggRichiesta, stato:'errore', quando:new Date().toISOString(), messaggio:String(e && e.message || e).slice(0,300) } }); }catch(_){}
+    try{ if(gsDb && gsCurrentUser) _scriviEsito(gsDb.collection('utenti').doc(gsCurrentUser.uid), { richiesta:_aggRichiesta, stato:'errore', quando:new Date().toISOString(), messaggio:String(e && e.message || e).slice(0,300) }); }catch(_){}
   }
 }
 function rimandaAggiornamento(){
@@ -8243,13 +8250,16 @@ async function handleUserProfile(user){
     demoMode = data.demoMode === true;
     try{ await ref.update({ ultimoAccesso: new Date().toISOString() }); }catch(e){}
     // Versione dell'app installata, mostrata nel portale: serve a sapere chi
-    // deve ancora aggiornare. Scrittura separata, così un errore qui non
-    // impedisce di registrare l'accesso.
+    // deve ancora aggiornare. Una voce per dispositivo (dispositivi.windows per
+    // il PC, dispositivi.android per il tablet), così PC e tablet dello stesso
+    // medico non si sovrascrivono. I vecchi campi versioneApp/dispositivoApp
+    // restano solo per le app precedenti alla 1.9.7: questa non li tocca più,
+    // altrimenti cancellerebbe dal portale un altro dispositivo ancora vecchio.
+    // Scrittura separata, così un errore qui non impedisce di registrare l'accesso.
     try{
       const versione = window.__TAURI__ && window.__TAURI__.app ? await window.__TAURI__.app.getVersion() : '';
-      if(versione && data.versioneApp!==versione) await ref.update({ versioneApp: versione });
-      const dispositivo = /Android/i.test(navigator.userAgent) ? 'android' : 'windows';
-      if(versione && data.dispositivoApp!==dispositivo) await ref.update({ dispositivoApp: dispositivo });
+      const k = _chiaveDispositivo();
+      if(versione) await ref.update({ ['dispositivi.'+k+'.versione']: versione, ['dispositivi.'+k+'.quando']: new Date().toISOString() });
     }catch(e){}
     controllaAggiornamentoRemoto(data, ref);
   }
