@@ -1,0 +1,24 @@
+Librerie incluse nell'app MED System (non scaricate da internet a ogni avvio).
+Fonti: pacchetti npm ufficiali, scaricati il 2026-12-23 (tolta solo la riga finale «sourceMappingURL»).
+Per aggiornarle: sostituire i file e ricalcolare qui sotto le impronte (openssl dgst -sha384 -binary FILE | openssl base64 -A).
+La preparazione dell'app desktop/tablet (desktop/scripts/prepara-app.mjs) si ferma se un file non corrisponde.
+
+firebase 13.5.1 (Apache-2.0)  firebase-*-compat.js
+html2pdf.js 0.10.1 (MIT)       html2pdf.bundle.min.js (licenze delle parti incluse in LICENSE-html2pdf-bundle.txt)
+@fontsource/inter 5.3.2 (SIL OFL 1.1)  inter/
+
+Impronte SHA-384:
+8WcL0hK0N84UVf0YLFUa6MFs0AtUXxG9zG0SeN9w6xzRuy4FA6d99J2yb2FgPsSr  firebase-app-compat.js
+TydTQ0fRx2OuxrEyehZwyVhYJlttF+lMr8k4rGPYkNKd2uDdgJGWY3Ivj8l3+olQ  firebase-firestore-compat.js
+j15RpaX5JkCp1aWvYflWx0p6biz55qp/+xK8gBb/U0gx81MbcCHcUvDmRiNmIwfy  firebase-auth-compat.js
+tq1GBmsgGfTiTw2IS4d+Flszkec4QODtku+yc2XiS+SRn7mGZ9Gq0bBf5jISBu17  firebase-functions-compat.js
+6S5lHGSLKudgFCvGbK7JfJiR32TWZ23NmMiyWRBnUexb5en0sh1ErfBht3UHFTkO  html2pdf.bundle.min.js
+e5x4/2z2bkOVZxaoBuIzGqxgZk7SyYh4DdaxtSHYKSTNxZjVntfz4YAi2AXfx+2D  inter/inter.css
+tqh0FAOjwwo8QcrfmptsbU/OH9394dupGj2d2zJQ7lFJdE5ouzRr13+2JlwV7vrE  inter/inter-latin-400-normal.woff2
+Gc+Y0nUDn4VNPctUxm7fGeC3IzQQsdpCE/TGf0SWGmMNnKzTF/W9wSUX2A3SjV3o  inter/inter-latin-500-normal.woff2
+PgPe7nbXjfWJ+EXT7W6+yMgP76I2DtUpq/Nz+F/CJWQulrcJf6dhnYpmHoPgh0CQ  inter/inter-latin-600-normal.woff2
+NGcYd/FCvDHllHDMcTSfVMPboX0S7euHIaQdNCSO2Bz/MkHMbUyYg7dtiwvrEX1E  inter/inter-latin-700-normal.woff2
+AtxCA3c2rTL2rqfJRpv64wlAehxLJPq0hBpREhnlNU3cJYA1ps2+y2wQEDJJBptt  inter/inter-latin-ext-400-normal.woff2
+uCeevLtFlB+/1DTAYmP0x/pFDeOg/2W0FhGwgjTPuW6jKEKgRJ/p6jLcG+s6Ryb3  inter/inter-latin-ext-500-normal.woff2
+JxPbtGp5o+MMXh4ApRxH7vLzrleLhJQPlNfcxTLWLz87cEbxprrKLh92VENuJRUw  inter/inter-latin-ext-600-normal.woff2
+AFF9GNcFYcF1JOrdvb+bGHsSW8BqoO7lGUMHCNjSRIBPNTt5qP5HIEyK6T8XdAr3  inter/inter-latin-ext-700-normal.woff2
