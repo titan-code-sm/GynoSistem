@@ -32,7 +32,7 @@ jobs:
           ref: main
           path: .sorgente
 
-      - name: Copia app, dati demo, loghi e PDF dei consensi
+      - name: Copia app, dati demo, loghi, PDF dei consensi e librerie
         run: |
           S=.sorgente/app
           test -f "$S/index.html" || { echo "::error::Manca app/index.html in Gestione-MED-system"; exit 1; }
@@ -42,11 +42,13 @@ jobs:
           done
           mkdir -p consensi-pdf
           if [ -d "$S/consensi-pdf" ]; then cp "$S"/consensi-pdf/*.pdf consensi-pdf/ 2>/dev/null || true; fi
+          # Librerie e carattere inclusi nell'app (Firebase, html2pdf, Inter)
+          if [ -d "$S/vendor" ]; then rm -rf vendor; cp -r "$S/vendor" vendor; fi
           rm -rf .sorgente
 
       - name: Pubblica
         run: |
-          git add -A index.html logo.png logo-medsystem.png demo-*.json consensi-pdf
+          git add -A index.html logo.png logo-medsystem.png demo-*.json consensi-pdf vendor
           if git diff --cached --quiet; then echo "La demo è già aggiornata."; exit 0; fi
           git config user.name "github-actions[bot]"
           git config user.email "41898289+github-actions[bot]@users.noreply.github.com"
