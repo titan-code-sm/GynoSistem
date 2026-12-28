@@ -633,6 +633,11 @@ body.dark-mode .mfv-guida b{color:var(--label);}
 .grav-badge-hero{display:inline-flex;align-items:center;gap:6px;background:var(--primary-dim);border:1px solid var(--primary-ring);color:var(--primary);border-radius:8px;padding:4px 12px;font-family:var(--font);font-size:1rem;font-weight:700;white-space:nowrap;}
 /* Settimane di gravidanza "in grosso" nei parametri visita */
 .ob-settimane-wrap{display:flex;align-items:center;gap:8px;}
+.ob-datazione-rapida{display:flex;gap:6px;margin-top:6px;}
+.ob-datazione-rapida select{flex:0 0 auto;width:auto;font-size:.8rem;padding:6px 8px;}
+.ob-datazione-rapida input{flex:1;min-width:0;font-size:.85rem;padding:6px 8px;}
+.ob-pv-fonte{font-size:.72rem;color:var(--label3);margin-top:3px;}
+.ob-allerta-peso{background:#fdecec;border:1px solid #f5b5b5;border-left:4px solid var(--red);border-radius:8px;padding:8px 10px;color:#9b1c1c;}
 input.ob-settimane-big{font-size:1.5rem;font-weight:800;font-family:var(--font-serif);letter-spacing:0.5px;text-align:center;padding:8px 10px;color:var(--primary);}
 .ob-settimane-recalc{flex-shrink:0;width:34px;height:34px;border-radius:9px;border:1px solid var(--separator);background:var(--surface2);cursor:pointer;font-size:0.95rem;color:var(--label3);}
 .ob-settimane-recalc:hover{border-color:var(--primary);color:var(--primary);}
@@ -1987,7 +1992,7 @@ body.dark-mode{--purple:#a78bfa;--teal:#38bdf8;}
       <div class="form-group"><label class="form-label">Cognome *</label><input id="n-cognome"></div>
       <div class="form-group"><label class="form-label">Data di Nascita</label><input type="date" id="n-nascita"></div>
       <div class="form-group"><label class="form-label">Telefono</label><input id="n-tel" placeholder="333..."></div>
-      <div class="form-group"><label class="form-label">Email</label><input type="email" id="n-email"></div>
+      <div class="form-group"><label class="form-label">Email</label><input type="text" id="n-email" name="paziente-recapito-nuova" autocomplete="off" autocapitalize="none" autocorrect="off" spellcheck="false" inputmode="email" data-lpignore="true" data-form-type="other"></div>
       <div class="form-group"><label class="form-label">Codice Fiscale</label><input id="n-cf" style="text-transform:uppercase;"></div>
     </div>
     <div class="form-group" style="margin-top:14px;"><label class="form-label">Medico di Base / Note Iniziali</label><textarea id="n-note" rows="3" placeholder="Medico curante, allergie note, motivo della prima visita..."></textarea></div>
@@ -2369,7 +2374,7 @@ body.dark-mode{--purple:#a78bfa;--teal:#38bdf8;}
       <div class="form-group"><label class="form-label">Cognome</label><input id="e-cognome"></div>
       <div class="form-group"><label class="form-label">Nascita</label><input type="date" id="e-nascita"></div>
       <div class="form-group"><label class="form-label">Tel</label><input id="e-tel"></div>
-      <div class="form-group"><label class="form-label">Email</label><input id="e-email"></div>
+      <div class="form-group"><label class="form-label">Email</label><input type="text" id="e-email" name="paziente-recapito-modifica" autocomplete="off" autocapitalize="none" autocorrect="off" spellcheck="false" inputmode="email" data-lpignore="true" data-form-type="other"></div>
       <div class="form-group"><label class="form-label">CF</label><input id="e-cf"></div>
     </div>
     <div class="form-group" style="margin-top:14px;">
@@ -3570,16 +3575,25 @@ body.dark-mode{--purple:#a78bfa;--teal:#38bdf8;}
                 <div class="form-group">
                   <label class="form-label">Settimane di gravidanza (auto · modificabile)</label>
                   <div class="ob-settimane-wrap">
-                    <input id="ob-settimane" class="ob-settimane-big" placeholder="es. 24+3">
+                    <input id="ob-settimane" class="ob-settimane-big" placeholder="es. 24+3" oninput="calcIncrementoPonderale()">
                     <button type="button" class="ob-settimane-recalc" onclick="ricalcolaSettimaneOb(true)" title="Ricalcola dalle date della gravidanza">↻</button>
                   </div>
+                  <!-- 1.9.9: UM reinseribile qui (da amenorrea o ecografica) per avere le settimane precise senza tornare all'anamnesi -->
+                  <div class="ob-datazione-rapida">
+                    <select id="ob-pv-um-tipo" onchange="obDatazioneRapida()" title="Da quale UM calcolare le settimane">
+                      <option value="um">UM da amenorrea</option>
+                      <option value="um-eco">UM ecografica</option>
+                    </select>
+                    <input type="date" id="ob-pv-um" onchange="obDatazioneRapida()" title="Inserisci o correggi l'UM: le settimane si ricalcolano">
+                  </div>
+                  <div id="ob-pv-fonte" class="ob-pv-fonte"></div>
                 </div>
                 <div class="form-group"><label class="form-label">PA (mmHg)</label><input id="ob-pressione" placeholder="120/80" oninput="obAvvisoPressione()"><div id="ob-pa-avviso" class="ob-avviso" style="display:none"></div></div>
                 <div class="form-group"><label class="form-label">Score TEV <span onclick="apriScoreTev()" title="Apri il documento di Valutazione del Rischio TEV in gravidanza" style="cursor:pointer;font-size:.9rem;">📄</span></label><input id="ob-score-tev" placeholder="es. 1"></div>
               </div>
               <div class="field-row r2">
-                <div class="form-group"><label class="form-label">Peso attuale (kg)</label><input type="number" id="ob-peso" placeholder="68" onchange="calcIncrementoPonderale()"></div>
-                <div class="form-group" id="ob-incremento-box" style="display:none"><label class="form-label">Incremento ponderale (auto)</label><input id="ob-incremento" readonly style="background:var(--surface2)"><div id="ob-incremento-avviso" class="ob-avviso" style="display:none"></div></div>
+                <div class="form-group"><label class="form-label">Peso attuale (kg)</label><input type="number" id="ob-peso" placeholder="68" oninput="calcIncrementoPonderale()" onchange="calcIncrementoPonderale()"></div>
+                <div class="form-group" id="ob-incremento-box" style="display:none"><label class="form-label">Incremento ponderale (auto)</label><input id="ob-incremento" readonly style="background:var(--surface2)"><div id="ob-incremento-avviso" class="ob-avviso ob-allerta-peso no-print" style="display:none"></div></div>
               </div>
             </div>
 
@@ -6005,22 +6019,48 @@ function calcIncrementoPonderale(){
   obAvvisoPeso(parseFloat(diff));
 }
 // Aumento di peso consigliato in gravidanza per BMI pregravidico (IOM 2009,
-// gravidanza singola). Solo un avviso a schermo: non va sul referto.
+// gravidanza singola, gli stessi valori di Strumenti clinici). È un'ALLERTA
+// solo a schermo per la dottoressa: non è un campo della visita, quindi non
+// va mai nel referto né in stampa. Dalla 1.9.9: altezza e peso pregravidico
+// presi anche dalle visite precedenti della gravidanza, allerta sempre se si
+// supera il totale consigliato per fine gravidanza, si aggiorna mentre si
+// scrive il peso.
+function _obDatoGravidanza(k){
+  const loc=parseFloat(document.getElementById('ob-'+k)?.value);
+  if(loc>0) return loc;
+  const p=DB.pazienti.find(x=>x.id===curPaz);
+  const vv=((p&&p.visite)||[]).filter(v=>v.tipo==='ob'&&!v.annullata&&(!curGravidanzaId||v.gravidanzaId===curGravidanzaId)).sort((x,y)=>new Date(y.data)-new Date(x.data));
+  for(const v of vv){ const x=parseFloat((v.obData||{})[k]); if(x>0) return x; }
+  return NaN;
+}
 function obAvvisoPeso(diff){
   const av=document.getElementById('ob-incremento-avviso'); if(!av) return;
-  const h=parseFloat(document.getElementById('ob-altezza')?.value)/100, w=parseFloat(document.getElementById('ob-peso-pregrav')?.value);
+  const h=_obDatoGravidanza('altezza')/100, w=_obDatoGravidanza('peso-pregrav');
   const settStr=document.getElementById('ob-settimane')?.value||'';
   const sett=parseSettimaneEsatte(settStr);
-  if(!(h>0)||!(w>0)||isNaN(diff)||sett==null){ av.style.display='none'; return; }
+  const nascondi=()=>{ av.textContent=''; av.style.display='none'; };
+  if(isNaN(diff)) return nascondi();
+  if(!(h>0)||!(w>0)){
+    av.textContent='ℹ️ Per l\'allerta IOM sull\'aumento di peso inserisci altezza e peso pregravidico (Anamnesi).';
+    av.style.display='block'; return;
+  }
   const bmi=w/(h*h);
   const [min,max]=bmi<18.5?[12.5,18]:bmi<25?[11.5,16]:bmi<30?[7,11.5]:[5,9];
+  const cat=bmi<18.5?'sottopeso':bmi<25?'normopeso':bmi<30?'sovrappeso':'obesità';
+  const n=x=>String(Math.round(x*10)/10).replace('.',',');
+  const totale=`a fine gravidanza ${n(min)}-${n(max)} kg`;
+  if(sett==null){
+    if(diff>max){ av.textContent=`⚠️ ALLERTA: +${n(diff)} kg, oltre l'aumento consigliato IOM per BMI ${n(bmi)} (${cat}): ${totale}.`; av.style.display='block'; }
+    else nascondi();
+    return;
+  }
   // Fino a 13 settimane circa 0,5-2 kg, poi un aumento regolare fino a 40 settimane
   const s=Math.min(Math.max(sett,0),40);
   const minS=s<=13?0.5*s/13:0.5+(min-0.5)*(s-13)/27, maxS=s<=13?2*s/13:2+(max-2)*(s-13)/27;
-  const rif=`per BMI ${bmi.toFixed(1).replace('.',',')} a ${settStr} settimane circa ${minS.toFixed(1).replace('.',',')}-${maxS.toFixed(1).replace('.',',')} kg (a fine gravidanza ${String(min).replace('.',',')}-${String(max).replace('.',',')} kg).`;
+  const rif=`per BMI ${n(bmi)} (${cat}) a ${settStr} settimane circa ${n(minS)}-${n(maxS)} kg (${totale}, IOM 2009).`;
   let t='';
-  if(diff>maxS+1) t='⚠️ Aumento di peso superiore al consigliato: '+rif;
-  else if(s>=20 && diff<minS-1) t='⚠️ Aumento di peso inferiore al consigliato: '+rif;
+  if(diff>max || diff>maxS+1) t=`⚠️ ALLERTA: aumento di peso eccessivo (+${n(diff)} kg). Consigliato ${rif}`;
+  else if(s>=20 && diff<minS-1) t=`⚠️ Aumento di peso inferiore al consigliato (${diff>=0?'+':''}${n(diff)} kg): ${rif}`;
   av.textContent=t; av.style.display=t?'block':'none';
 }
 function obAvvisoPressione(){
@@ -6682,6 +6722,51 @@ function ricalcolaSettimaneOb(force){
     eppEco: document.getElementById('ob-epp-eco')?.value
   });
   if(sett && (force || !campo.value.trim())) campo.value = sett;
+  obAggiornaDatazioneRapida();
+  if(typeof calcIncrementoPonderale==='function') calcIncrementoPonderale();
+}
+// Parametri visita (1.9.9): mostra da quale UM vengono le settimane e permette
+// di reinserirla qui. L'UM scritta qui va anche nella Datazione (anamnesi),
+// così si salva con la visita e ricalcola l'EPP.
+function _obUmCorrente(){
+  const p=DB.pazienti.find(x=>x.id===curPaz);
+  const loc=k=>document.getElementById('ob-'+k)?.value||'';
+  const daVisite=k=>{
+    const vv=((p&&p.visite)||[]).filter(v=>(v.tipo==='ob'||v.tipo==='eco')&&!v.annullata&&(!curGravidanzaId||v.gravidanzaId===curGravidanzaId)).sort((a,b)=>new Date(b.data)-new Date(a.data));
+    for(const v of vv){ const d=v.obData||v.ecoData; if(d&&d[k]) return d[k]; }
+    return '';
+  };
+  const eco=loc('um-eco')||daVisite('um-eco'), um=loc('um')||daVisite('um');
+  return eco?{tipo:'um-eco',data:eco}:um?{tipo:'um',data:um}:null;
+}
+function obAggiornaDatazioneRapida(scelta){
+  const sel=document.getElementById('ob-pv-um-tipo'), dt=document.getElementById('ob-pv-um'), fonte=document.getElementById('ob-pv-fonte');
+  if(!sel||!dt) return;
+  const u=scelta||_obUmCorrente();
+  if(u){ sel.value=u.tipo; dt.value=u.data; }
+  if(fonte){
+    const sett=document.getElementById('ob-settimane')?.value||'';
+    fonte.textContent=u&&sett?`Settimane calcolate dall'${u.tipo==='um-eco'?'UM ecografica':'UM da amenorrea'} del ${new Date(u.data).toLocaleDateString('it-IT')}`:(sett?'':'Inserisci l\'UM per calcolare le settimane');
+  }
+}
+function obDatazioneRapida(){
+  const tipo=document.getElementById('ob-pv-um-tipo')?.value||'um';
+  const data=document.getElementById('ob-pv-um')?.value||'';
+  const campo=document.getElementById('ob-settimane');
+  if(!data){ obAggiornaDatazioneRapida(); return; }
+  const dest=document.getElementById('ob-'+tipo);
+  if(dest){
+    dest.value=data;
+    const out=document.getElementById(tipo==='um-eco'?'ob-epp-eco':'ob-epp'), epp=calcEPP(data);
+    if(out) out.value=epp?epp.toLocaleDateString('it-IT',{day:'numeric',month:'long',year:'numeric'}):'';
+  }
+  // La dottoressa ha scelto lei da quale UM partire: le settimane seguono
+  // quella, anche se nella gravidanza c'è anche l'altra.
+  const sett=calcSettimaneDaUM(data, dataVisitaEditor()||new Date());
+  if(campo) campo.value=sett||'';
+  obAggiornaDatazioneRapida({tipo,data});
+  if(typeof calcIncrementoPonderale==='function') calcIncrementoPonderale();
+  if(!sett && typeof gsToast==='function') gsToast('⚠️ Con questa UM le settimane non sono valide (data futura o oltre 45 settimane)','gs-error');
 }
 
 let curPaz = null, curVisita = null, curMode = 'gyno', calDate = new Date();
@@ -13076,7 +13161,7 @@ function eliminaSchema(i){
 // Consensi → modifica modulo. I moduli propri di uno studio (es. inserimento
 // IUD, PDF ufficiali SIEOG) arrivano col suo pacchetto studio.
 const CONSENSI_DEFAULT = [
-  { titolo:'Visita ginecologica generale', testo:"Io sottoscritta {{NOME}} dichiaro di essere stata adeguatamente informata dal proprio Ginecologo sulle finalità, le modalità di esecuzione e gli eventuali fastidi della visita ginecologica (anamnesi, esame obiettivo generale, esame con speculum, esplorazione bimanuale, eventuali prelievi citologici/microbiologici). Ho avuto la possibilità di porre domande e ho ricevuto risposte esaurienti. Acconsento liberamente all'esecuzione della visita nelle modalità proposte." },
+  { titolo:'Visita ginecologica generale', testo:"Io sottoscritta {{NOME}} dichiaro di essere stata informata dal medico, in modo chiaro e comprensibile, su quanto segue.\n\nCOSA COMPRENDE LA VISITA\nLa visita ginecologica comprende: il colloquio e la raccolta della storia clinica (anamnesi); l'esame obiettivo generale e, se utile, dell'addome e del seno; l'ispezione dei genitali esterni; l'esame con lo speculum, uno strumento che si introduce in vagina per osservare le pareti vaginali e il collo dell'utero; l'esplorazione vaginale bimanuale, per valutare utero e ovaie; quando indicati, prelievi (Pap test, HPV test, tamponi vaginali o cervicali) e l'ecografia pelvica per via transvaginale (sonda introdotta in vagina, protetta da una copertura monouso) o transaddominale. Se non ho mai avuto rapporti sessuali, o se lo chiedo, lo speculum e l'esplorazione vaginale non vengono eseguiti o vengono sostituiti da metodiche alternative (esplorazione rettale, ecografia transaddominale o transrettale), con i limiti che ne derivano.\n\nBENEFICI, FASTIDI E RISCHI\nLa visita serve a valutare lo stato di salute dell'apparato genitale, a fare prevenzione e diagnosi e a impostare eventuali cure. È un esame di routine, non doloroso, che può dare un fastidio di breve durata. Raramente possono comparire un modesto sanguinamento (soprattutto dopo un prelievo dal collo dell'utero), un lieve malessere o un calo di pressione. Non ci sono altri rischi significativi. Nessun esame ha un'accuratezza del 100%: alcune condizioni possono non essere riconoscibili al momento della visita e possono essere necessari ulteriori accertamenti.\n\nALTERNATIVE E LIBERTÀ DI SCELTA\nMi è stato spiegato che posso rifiutare la visita o una sua parte (ad esempio lo speculum, l'esplorazione o l'ecografia transvaginale) e che in quel caso la valutazione sarà meno completa. Posso chiedere la presenza di una persona di mia fiducia o di personale dello studio e posso chiedere di interrompere la visita in qualunque momento. Il consenso può essere revocato in ogni momento, senza che questo pregiudichi l'assistenza.\n\nDICHIARAZIONE\nHo fornito informazioni veritiere e complete sulla mia salute, sui farmaci che assumo, sulle allergie (anche al lattice) e sull'eventuale gravidanza in corso. Ho letto e compreso queste informazioni, ho potuto fare domande e ho ricevuto risposte chiare ed esaurienti. Ai sensi della Legge 22 dicembre 2017 n. 219 acconsento liberamente e consapevolmente all'esecuzione della visita ginecologica e degli accertamenti sopra descritti che il medico riterrà necessari." },
 
   { titolo:'Ecografia ginecologica', testo:"Io sottoscritta {{NOME}} dichiaro di essere stata informata in modo dettagliato su finalità, modalità e limiti dell'ecografia ginecologica, di aver avuto la possibilità di porre domande e di aver ricevuto risposte esaurienti. Consapevole che l'esame è consigliato ma non obbligatorio, e che potrebbero emergere reperti che richiedono ulteriori accertamenti, acconsento liberamente alla sua esecuzione." },
 
@@ -13089,7 +13174,7 @@ const CONSENSI_DEFAULT = [
   { titolo:'Ecografia ostetrica III trimestre', testo:"Io sottoscritta {{NOME}} dichiaro di essere stata informata in modo dettagliato su finalità e limiti dell'ecografia di screening del III trimestre, di aver avuto la possibilità di porre domande e di aver ricevuto risposte esaurienti. Consapevole che l'esame è consigliato ma non obbligatorio, e che potrebbero emergere quadri che richiedono ulteriori accertamenti, acconsento liberamente alla sua esecuzione." },
 
 
-  { titolo:'Trattamento dei dati personali (privacy)', testo:"Io sottoscritta {{NOME}} dichiaro di aver ricevuto l'informativa sul trattamento dei dati personali e sanitari ai sensi della normativa vigente in materia di protezione dei dati personali. I dati raccolti sono utilizzati esclusivamente per finalità di cura, nel rispetto del segreto professionale, e non saranno comunicati a terzi se non per obblighi di legge o con il consenso esplicito dell'interessata. Ho diritto di accedere, rettificare e cancellare i propri dati e di oppormi al trattamento, rivolgendomi allo studio. Presto il consenso al trattamento dei dati per le finalità sopra descritte." }
+  { titolo:'Trattamento dei dati personali (privacy)', testo:"INFORMATIVA SUL TRATTAMENTO DEI DATI PERSONALI (artt. 13 e 14 del Regolamento UE 2016/679 «GDPR» e D.Lgs. 196/2003 come modificato dal D.Lgs. 101/2018)\n\nTitolare del trattamento: il medico che rilascia questo modulo, i cui dati e recapiti sono riportati nell'intestazione.\n\nDATI TRATTATI E FINALITÀ\nIl medico tratta i dati anagrafici e di contatto e i dati relativi alla salute (art. 9 GDPR), compresi i dati sulla vita sessuale e riproduttiva, raccolti durante le visite o forniti dalla paziente, esclusivamente per finalità di diagnosi, cura, prevenzione e assistenza sanitaria, per la gestione degli appuntamenti e per gli adempimenti amministrativi, contabili e fiscali (es. fatturazione, trasmissione al Sistema Tessera Sanitaria, salvo opposizione).\n\nBASE GIURIDICA\nIl trattamento per finalità di cura si basa sull'art. 9, par. 2, lett. h) e par. 3 del GDPR ed è effettuato da un professionista soggetto al segreto professionale: per questa finalità non è richiesto il consenso, ma il conferimento dei dati è necessario per ricevere la prestazione. Gli adempimenti fiscali si basano su obblighi di legge (art. 6, par. 1, lett. c). Le finalità ulteriori indicate sotto si basano solo sul consenso, facoltativo e revocabile.\n\nMODALITÀ E CONSERVAZIONE\nI dati sono trattati con strumenti cartacei ed elettronici, con misure di sicurezza adeguate (accesso protetto, cifratura, copie di sicurezza). La documentazione clinica è conservata per il tempo necessario alla cura e per i tempi previsti dalla legge e dalla tutela legale del medico (di norma almeno 10 anni); i documenti fiscali per i tempi di legge.\n\nDESTINATARI\nI dati non vengono diffusi. Possono essere comunicati, solo per le finalità sopra indicate: a laboratori e strutture sanitarie a cui la paziente viene inviata, ad altri medici coinvolti nella cura, al commercialista e ai fornitori dei servizi informatici dello studio, nominati responsabili del trattamento (art. 28 GDPR), alle autorità nei casi previsti dalla legge. I dati non sono trasferiti fuori dall'Unione Europea se non con le garanzie previste dal GDPR.\n\nDIRITTI DELLA PAZIENTE\nLa paziente può in ogni momento chiedere l'accesso ai propri dati e copia della documentazione, la rettifica, la cancellazione nei limiti degli obblighi di conservazione, la limitazione, la portabilità, opporsi al trattamento e revocare i consensi facoltativi senza pregiudicare la liceità del trattamento precedente (artt. 15-22 GDPR), rivolgendosi al titolare ai recapiti indicati. Ha inoltre diritto di proporre reclamo al Garante per la protezione dei dati personali (www.garanteprivacy.it).\n\nDICHIARAZIONE E CONSENSI FACOLTATIVI\nIo sottoscritta {{NOME}} dichiaro di aver ricevuto e compreso questa informativa.\nPer le seguenti finalità, facoltative, dichiaro di:\n[ ] acconsentire  [ ] non acconsentire  all'invio di referti, documenti e comunicazioni sanitarie al mio indirizzo email o telefono;\n[ ] acconsentire  [ ] non acconsentire  all'invio di promemoria degli appuntamenti tramite SMS, WhatsApp o email;\n[ ] acconsentire  [ ] non acconsentire  a che il medico fornisca informazioni sul mio stato di salute alla seguente persona: ______________________\n[ ] acconsentire  [ ] non acconsentire  all'uso dei miei dati, in forma anonima, per finalità di studio e ricerca scientifica.\nSo che posso modificare o revocare questi consensi in qualsiasi momento." }
 ];
 // ═══════════════════════════════════════════════════
 //  PACCHETTO STUDIO (preparato dall'amministratore nel portale)
@@ -13169,6 +13254,44 @@ const CONSENSI_PROCT = [
   { titolo:'Ecografia endoanale', testo:"Io sottoscritto/a {{NOME}} dichiaro di essere stato/a informato/a sull'ecografia endoanale: una sonda lubrificata viene introdotta nel canale anale per pochi minuti, per studiare gli sfinteri e i tessuti circostanti. L'esame non utilizza radiazioni, è in genere ben tollerato e può causare un modesto fastidio. Ho avuto la possibilità di porre domande e ho ricevuto risposte esaurienti. Acconsento liberamente all'esecuzione dell'esame." },
   { titolo:'Trattamento dei dati personali (privacy)', testo:"Io sottoscritto/a {{NOME}} dichiaro di aver ricevuto l'informativa sul trattamento dei dati personali e sanitari ai sensi della normativa vigente in materia di protezione dei dati personali. I dati raccolti sono utilizzati esclusivamente per finalità di cura, nel rispetto del segreto professionale, e non saranno comunicati a terzi se non per obblighi di legge o con il consenso esplicito dell'interessato/a. Ho diritto di accedere, rettificare e cancellare i miei dati e di oppormi al trattamento, rivolgendomi allo studio. Presto il consenso al trattamento dei dati per le finalità sopra descritte." }
 ];
+// ═══════════════════════════════════════════════════
+//  CONSENSI RICHIESTI DA CRISTINA (mail 28/12/2026, app 1.9.9)
+// ═══════════════════════════════════════════════════
+// Cinque moduli scritti per lo studio, secondo la Legge 219/2017 (consenso
+// informato), il GDPR (Reg. UE 2016/679) e il D.Lgs. 196/2003 aggiornato dal
+// D.Lgs. 101/2018, gli artt. 316 e 337-ter c.c. per le minori e, per lo IUD,
+// la linea guida FSRH/CoSRH sulla contraccezione intrauterina. Ci sono sempre
+// nell'elenco dei consensi della ginecologia, anche se lo studio usa una
+// libreria sua, finché il medico non li elimina; un modulo già presente con
+// lo stesso titolo e il testo di una versione precedente del programma viene
+// aggiornato, uno modificato dal medico resta com'è.
+const CONSENSO_IUD_INSERIMENTO={ titolo:'Inserimento IUD (dispositivo intrauterino)', testo:"Io sottoscritta {{NOME}} dichiaro di essere stata informata dal medico, in modo chiaro e comprensibile, sull'inserimento di un dispositivo intrauterino (IUD, «spirale») e in particolare su quanto segue.\n\nIL DISPOSITIVO\nDispositivo scelto: [ ] IUD al rame   [ ] IUD medicato al levonorgestrel (IUS)   Nome commerciale e lotto: ______________________\nLo IUD è un piccolo dispositivo di plastica flessibile che si inserisce nella cavità dell'utero. È un contraccettivo a lunga durata, molto efficace (meno di 1 gravidanza ogni 100 donne in un anno), la cui durata dipende dal tipo di dispositivo. Lo IUD medicato al levonorgestrel può essere usato anche per ridurre il flusso mestruale o per proteggere l'endometrio. Lo IUD NON protegge dalle infezioni sessualmente trasmesse.\n\nCOME SI ESEGUE\nPrima dell'inserimento si esclude una gravidanza in corso e, se indicato, si eseguono tamponi per le infezioni. Si posiziona lo speculum, si disinfetta il collo dell'utero, si può applicare una pinza al collo dell'utero, si misura la profondità dell'utero (isterometria) e si inserisce il dispositivo con il suo applicatore; i fili si tagliano a circa 2-3 cm dal collo dell'utero. Può essere eseguita un'ecografia per controllare la posizione. La procedura dura pochi minuti. Può essere usato un anestetico locale o un antidolorifico.\n\nFASTIDI, RISCHI E POSSIBILI COMPLICANZE\n- Dolore o crampi durante e dopo l'inserimento, in genere di breve durata; raramente malessere, nausea, calo di pressione o svenimento (reazione vaso-vagale).\n- Perdite di sangue e alterazioni del ciclo: con lo IUD al rame il flusso e i dolori mestruali possono aumentare; con lo IUD al levonorgestrel sono frequenti perdite irregolari nei primi 3-6 mesi, poi cicli più scarsi o assenti. Con lo IUD al levonorgestrel sono possibili, raramente, effetti ormonali (acne, tensione al seno, mal di testa, alterazioni dell'umore) e cisti ovariche funzionali, di solito senza conseguenze.\n- Espulsione, parziale o completa, in circa 1 caso su 20, più spesso nei primi mesi: in questo caso la protezione può venir meno senza che me ne accorga.\n- Infezione pelvica (malattia infiammatoria pelvica), rara, con rischio maggiore nelle prime 3 settimane dopo l'inserimento.\n- Perforazione dell'utero, rara (circa 1-2 casi ogni 1000 inserimenti, più frequente durante l'allattamento e nei primi mesi dopo il parto): può richiedere un intervento chirurgico (laparoscopia) per recuperare il dispositivo.\n- Gravidanza con lo IUD in sede, rara: se avviene aumenta il rischio di gravidanza extrauterina e di aborto; per questo in caso di ritardo mestruale o test positivo devo rivolgermi subito al medico.\n- Impossibilità di inserire il dispositivo (ad esempio per un collo dell'utero stretto o per la forma dell'utero), con la necessità di ripetere la procedura o di scegliere un altro metodo.\n\nCOSA DEVO FARE DOPO\nDevo rivolgermi subito al medico o al pronto soccorso in caso di dolore addominale intenso o persistente, febbre, perdite vaginali maleodoranti, sanguinamento abbondante, dolore durante i rapporti, se non sento più i fili o sento la parte rigida del dispositivo, o in caso di sospetta gravidanza. È previsto un controllo dopo il primo ciclo o dopo 4-6 settimane. Sono stata informata se e per quanti giorni devo usare un metodo contraccettivo aggiuntivo (es. preservativo) dopo l'inserimento e sulla data entro cui il dispositivo va rimosso o sostituito: ______________________\n\nALTERNATIVE\nMi sono state illustrate le alternative: altri metodi contraccettivi a lunga durata (impianto sottocutaneo), metodi ormonali (pillola, anello, cerotto, iniezione), metodi di barriera (preservativo), metodi naturali, contraccezione definitiva, oppure nessun metodo, con i rispettivi vantaggi, svantaggi e livelli di efficacia.\n\nDICHIARAZIONE\nHo fornito informazioni veritiere e complete sulla mia salute, sui farmaci, sulle allergie (anche al rame e al lattice), sulla data dell'ultima mestruazione e sui rapporti non protetti recenti. Dichiaro, per quanto a mia conoscenza, di non essere in gravidanza. Ho letto e compreso queste informazioni, ho potuto fare domande e ho ricevuto risposte chiare ed esaurienti. So che posso revocare il consenso in ogni momento prima della procedura e chiedere in ogni momento la rimozione del dispositivo. Ai sensi della Legge 22 dicembre 2017 n. 219 acconsento liberamente e consapevolmente all'inserimento del dispositivo intrauterino sopra indicato e alle manovre necessarie." };
+const CONSENSO_IUD_RIMOZIONE={ titolo:'Rimozione IUD (dispositivo intrauterino)', testo:"Io sottoscritta {{NOME}} dichiaro di essere stata informata dal medico, in modo chiaro e comprensibile, sulla rimozione del dispositivo intrauterino (IUD, «spirale») e in particolare su quanto segue.\n\nMOTIVO DELLA RIMOZIONE\n[ ] scadenza del dispositivo   [ ] desiderio di gravidanza   [ ] effetti indesiderati   [ ] dispositivo dislocato   [ ] sostituzione con un nuovo IUD   [ ] altro: ______________________\n\nCOME SI ESEGUE\nSi posiziona lo speculum, si individuano i fili del dispositivo e lo si estrae con una pinza con una trazione delicata. La procedura dura pochi minuti e in genere dà solo un breve crampo o fastidio.\n\nFASTIDI, RISCHI E POSSIBILI COMPLICANZE\n- Dolore o crampi e un modesto sanguinamento, di breve durata; raramente malessere, calo di pressione o svenimento (reazione vaso-vagale).\n- Se i fili non sono visibili, o il dispositivo è dislocato, incastrato nella parete dell'utero o si rompe durante l'estrazione, la rimozione in studio può non riuscire: possono servire un'ecografia, una radiografia, un'isteroscopia o, raramente, un intervento chirurgico (laparoscopia), che mi verranno spiegati e per cui mi verrà chiesto un consenso a parte.\n- Infezione, molto rara.\n\nRISCHIO DI GRAVIDANZA\nDopo la rimozione la protezione contraccettiva termina subito e la fertilità ritorna rapidamente. Se ho avuto rapporti non protetti nei 7 giorni prima della rimozione e non viene inserito subito un nuovo dispositivo, può iniziare una gravidanza: me ne è stato spiegato il rischio e mi è stata proposta, se necessario, la contraccezione d'emergenza o l'inizio di un nuovo metodo. Se non desidero una gravidanza, devo usare un altro metodo contraccettivo da subito.\n\nALTERNATIVE\nMi è stato spiegato che posso mantenere il dispositivo fino alla sua scadenza, sostituirlo con un nuovo IUD nella stessa seduta o passare a un altro metodo contraccettivo.\n\nDICHIARAZIONE\nHo fornito informazioni veritiere e complete sulla mia salute e sui rapporti non protetti recenti. Ho letto e compreso queste informazioni, ho potuto fare domande e ho ricevuto risposte chiare ed esaurienti. So che posso revocare il consenso in ogni momento prima della procedura. Ai sensi della Legge 22 dicembre 2017 n. 219 acconsento liberamente e consapevolmente alla rimozione del dispositivo intrauterino." };
+function _hashTestoConsenso(t){ let x=5381; t=String(t||''); for(let i=0;i<t.length;i++){ x=((x<<5)+x+t.charCodeAt(i))|0; } return (x>>>0).toString(16); }
+// Impronte dei testi delle versioni precedenti (fino alla 1.9.8) di questi moduli
+const _CONSENSI_TESTI_VECCHI=new Set(["b4be833e", "fc4120ad", "c153bbe"]);
+function _consensiModuliStudio(){
+  return [CONSENSI_DEFAULT.find(c=>c.titolo==='Visita ginecologica generale'), CONSENSO_PED, CONSENSO_IUD_INSERIMENTO, CONSENSO_IUD_RIMOZIONE, CONSENSI_DEFAULT.find(c=>/privacy/i.test(c.titolo))].filter(Boolean);
+}
+function _consensiNascosti(){ try{ const x=JSON.parse(localStorage.getItem(_consensiKey()+'_nascosti')||'[]'); return Array.isArray(x)?x:[]; }catch(e){ return []; } }
+function _consensiConModuliStudio(arr){
+  if(GS_MODELLO!=='gineco' || !Array.isArray(arr)) return arr;
+  const nascosti=_consensiNascosti();
+  let dopo=arr.findIndex(c=>c && /visita ginecologica/i.test(c.titolo||''));
+  _consensiModuliStudio().forEach(m=>{
+    const i=arr.findIndex(c=>c && c.titolo===m.titolo);
+    if(i>=0){
+      if(arr[i].testo!==m.testo && _CONSENSI_TESTI_VECCHI.has(_hashTestoConsenso(arr[i].testo))) arr[i]={...arr[i], testo:m.testo};
+      dopo=Math.max(dopo,i);
+      return;
+    }
+    if(nascosti.includes(m.titolo)) return;
+    if(m===CONSENSO_PED){ try{ if(localStorage.getItem(_consensiKey()+'_pedNascosto')==='1') return; }catch(e){} }
+    if(/privacy/i.test(m.titolo)){ arr.push({...m}); return; }
+    arr.splice(dopo+1, 0, {...m}); dopo++;
+  });
+  return arr;
+}
 function _consensiStandard(){ return GS_MODELLO==='base' ? CONSENSI_BASE : GS_MODELLO==='proct' ? CONSENSI_PROCT : _consensiGinecoGenerici(); }
 function _consensiPredefiniti(){
   if(gsPacchetto && Array.isArray(gsPacchetto.consensi) && gsPacchetto.consensi.length) return gsPacchetto.consensi;
@@ -13178,9 +13301,9 @@ function _consensiPredefiniti(){
 // così funziona anche se l'operatore ha modificato/aggiunto moduli — quelli
 // non riconosciuti restano comunque selezionabili, solo non in evidenza).
 const CONSENSO_TIPI_VISITA = {
-  gyno: ['Visita ginecologica generale','Ecografia ginecologica','Inserimento IUD'],
-  ob: ['Ecografia ostetrica I trimestre precoce','Ecografia ostetrica I trimestre 11-13+6 settimane','Ecografia ostetrica II trimestre','Ecografia ostetrica III trimestre'],
-  eco: ['Ecografia ostetrica I trimestre precoce','Ecografia ostetrica I trimestre 11-13+6 settimane','Ecografia ostetrica II trimestre','Ecografia ostetrica III trimestre'],
+  gyno: ['Visita ginecologica generale','Ecografia ginecologica','Inserimento IUD','Inserimento IUD (dispositivo intrauterino)','Rimozione IUD (dispositivo intrauterino)','Trattamento dei dati personali (privacy)'],
+  ob: ['Ecografia ostetrica I trimestre precoce','Ecografia ostetrica I trimestre 11-13+6 settimane','Ecografia ostetrica II trimestre','Ecografia ostetrica III trimestre','Trattamento dei dati personali (privacy)'],
+  eco: ['Ecografia ostetrica I trimestre precoce','Ecografia ostetrica I trimestre 11-13+6 settimane','Ecografia ostetrica II trimestre','Ecografia ostetrica III trimestre','Trattamento dei dati personali (privacy)'],
   gen: ['Consenso informato alla visita specialistica','Consenso informato a procedura / esame strumentale'],
   pr: ['Visita proctologica','Anoscopia e rettoscopia','Legatura elastica delle emorroidi','Ecografia endoanale']
 };
@@ -13399,8 +13522,8 @@ if(GS_MODELLO==='gineco') FRASI_CATEGORIE.push(
 );
 
 // Consenso dedicato: quello della visita ginecologica cita speculum e bimanuale.
-const CONSENSO_PED={ titolo:'Visita ginecologica pediatrica e dell\'adolescenza', testo:"Io sottoscritto/a {{NOME}}, in qualità di genitore/tutore legale della minore indicata, richiedo la visita ginecologica pediatrica e dichiaro di essere stato/a adeguatamente informato/a dal medico sulle sue finalità e modalità: raccolta dell'anamnesi, esame obiettivo generale, valutazione dello sviluppo puberale, sola ispezione dei genitali esterni (senza visita con speculum né esplorazione vaginale), ecografia pelvica per via transaddominale a vescica piena, eventuali tamponi vulvari esterni. L'ecografia non utilizza radiazioni ed è indolore. La visita si svolge alla mia presenza; una parte del colloquio può svolgersi in privato con la minore, nel rispetto della sua riservatezza. La minore è stata informata con parole adatte alla sua età e acconsente. Ho potuto porre domande e ho ricevuto risposte esaurienti. Acconsento liberamente all'esecuzione della visita e dell'ecografia." };
-CONSENSO_TIPI_VISITA.ped=[CONSENSO_PED.titolo,'Ecografia ginecologica'];
+const CONSENSO_PED={ titolo:'Visita ginecologica pediatrica e dell\'adolescenza', testo:"Io sottoscritto/a {{NOME}}, in qualità di genitore o tutore legale della minore indicata, esercente la responsabilità genitoriale, dichiaro di essere stato/a informato/a dal medico, in modo chiaro e comprensibile, su quanto segue.\n\nCOSA COMPRENDE LA VISITA\nLa visita ginecologica pediatrica e dell'adolescenza comprende: il colloquio e la raccolta della storia clinica (anamnesi), con la minore e con il genitore; l'esame obiettivo generale con peso, altezza e valutazione dello sviluppo puberale (stadi di Tanner); la sola ispezione dei genitali esterni, con la minore distesa e coperta, senza uso dello speculum e senza esplorazione vaginale; quando indicati, tamponi vulvari esterni e l'ecografia pelvica per via transaddominale, a vescica piena, che non utilizza radiazioni ed è indolore. Nell'adolescente che ha già avuto rapporti sessuali, solo se necessario e solo con il suo assenso, possono essere proposti l'esame con speculum, l'esplorazione vaginale o l'ecografia transvaginale; in alternativa può essere utilizzata l'ecografia transrettale.\n\nBENEFICI, FASTIDI E RISCHI\nLa visita serve a valutare la crescita, lo sviluppo puberale, il ciclo mestruale e i disturbi dell'area genitale, e a impostare eventuali cure o accertamenti. Non è dolorosa; può dare imbarazzo o un breve fastidio. Non ci sono rischi significativi. Nessun esame ha un'accuratezza del 100% e possono essere necessari ulteriori accertamenti.\n\nPRESENZA DEL GENITORE E RISERVATEZZA\nLa visita si svolge alla presenza del genitore o tutore, o di una persona di fiducia indicata, salvo diversa scelta concordata. Una parte del colloquio può svolgersi in privato con la minore, per favorirne la sincerità. Il medico rispetta la riservatezza della minore, salvo le informazioni che è tenuto a comunicare al genitore per la sua salute e i casi previsti dalla legge.\n\nCOINVOLGIMENTO DELLA MINORE\nAi sensi dell'art. 3 della Legge 22 dicembre 2017 n. 219, la minore è stata informata con parole adatte alla sua età e alla sua maturità, la sua volontà è stata ascoltata e tenuta in considerazione, ed esprime il proprio assenso. Se la minore rifiuta una parte della visita, questa non viene eseguita, salvo urgenza.\n\nDICHIARAZIONE\nHo fornito informazioni veritiere e complete sulla salute della minore, sui farmaci, sulle allergie (anche al lattice). Ho letto e compreso queste informazioni, ho potuto fare domande e ho ricevuto risposte chiare ed esaurienti. So che posso revocare il consenso in ogni momento. Dichiaro di firmare anche con il consenso dell'altro genitore, ove esercente la responsabilità genitoriale, oppure che l'altro genitore firma qui sotto (artt. 316 e 337-ter del Codice civile). Acconsento liberamente e consapevolmente all'esecuzione della visita e degli accertamenti sopra descritti." };
+CONSENSO_TIPI_VISITA.ped=[CONSENSO_PED.titolo,'Ecografia ginecologica','Trattamento dei dati personali (privacy)'];
 // Libreria consensi per un tipo di visita: per la pediatrica aggiunge il
 // modulo dedicato se lo studio non ne ha uno con lo stesso titolo.
 function _consensiPerTipo(tipo){
@@ -13933,7 +14056,7 @@ function _consensiConPediatrica(arr){
   arr.splice(i>=0?i+1:0, 0, {...CONSENSO_PED});
   return arr;
 }
-function getConsensi(){ return _consensiConPediatrica(_getConsensiLibreria()); }
+function getConsensi(){ return _consensiConModuliStudio(_consensiConPediatrica(_getConsensiLibreria())); }
 function _getConsensiLibreria(){
   try{
     const modKey=_consensiKey()+'_mod';
@@ -13981,7 +14104,7 @@ async function _consensiSincronizza(){
 // Torna ai consensi dello studio (pacchetto) o standard, scartando le modifiche del medico.
 function ripristinaConsensiPredefiniti(){
   if(!confirm('Ripristinare la libreria dei consensi predefinita del programma? I moduli che hai modificato o aggiunto verranno sostituiti, anche sul tuo account.')) return;
-  try{ localStorage.removeItem(_consensiKey()); localStorage.removeItem(_consensiKey()+'_pedNascosto'); localStorage.setItem(_consensiKey()+'_mod','reset'); }catch(e){}
+  try{ localStorage.removeItem(_consensiKey()); localStorage.removeItem(_consensiKey()+'_pedNascosto'); localStorage.removeItem(_consensiKey()+'_nascosti'); localStorage.setItem(_consensiKey()+'_mod','reset'); }catch(e){}
   segnalaSezioniPersonalizzate();
   _consensiSincronizza().then(()=>{ if(typeof renderConsensi==='function') renderConsensi(); });
   if(typeof renderConsensi==='function') renderConsensi();
@@ -14077,6 +14200,7 @@ function eliminaConsenso(i){
   if(!confirm('Eliminare questo modulo di consenso?')) return;
   const arr=getConsensi();
   if(arr[i] && arr[i].titolo===CONSENSO_PED.titolo){ try{ localStorage.setItem(_consensiKey()+'_pedNascosto','1'); }catch(e){} }
+  if(arr[i] && _consensiModuliStudio().some(m=>m.titolo===arr[i].titolo)){ try{ const n=_consensiNascosti(); if(!n.includes(arr[i].titolo)) n.push(arr[i].titolo); localStorage.setItem(_consensiKey()+'_nascosti', JSON.stringify(n)); }catch(e){} }
   arr.splice(i,1); saveConsensi(arr); renderConsensi();
 }
 
@@ -14885,6 +15009,12 @@ function stampaScoreTev(){
   const dataVal=document.getElementById('stev-data').value;
   const dataC=dataVal?new Date(dataVal).toLocaleDateString('it-IT'):'';
   const c=getPrintCfg(); const l=c.layout;
+  // Dalla 1.9.9 (richiesta della dottoressa) stessa intestazione dei referti:
+  // logo piccolo (max 3,4 x 2,5 cm) e dati del medico, linea turchese, dati
+  // della paziente; carattere Calibri/Carlito come il modello Word.
+  const pz=curPaz?DB.pazienti.find(x=>x.id===curPaz):null;
+  const intest=_gsBlocchiIntestazione({nome, cognome:'', nascita:nascitaVal, cf:pz?.cf||''}, c, 'Data', dataC||'–').map(x=>x.html).join('');
+  const M=_gsMisureFoglio(l);
   const w=apriFinestraStampa(); if(!w) return;
   registraLog('stampa','Score TEV');
   const sezioniHtml=[
@@ -14900,8 +15030,10 @@ function stampaScoreTev(){
     </div>`).join('');
   w.document.write(`<!DOCTYPE html><html><head><meta charset="utf-8"><title>Score TEV</title>
   <style>
-    ${printStyleComune()}
-    body{color:#1a1a1a;max-width:720px;margin:40px auto;padding:70px 20px 0;line-height:1.5}
+    ${_gsCssDocumento(l, M)}
+    @page{size:${M.formato.mm[0]}mm ${M.formato.mm[1]}mm;margin:${M.margine}mm;}
+    body{color:#000;font-family:${_GS_WORD.font};font-size:11pt;max-width:${M.larghezza}px;margin:0 auto;padding:70px 0 0;line-height:1.4}
+    .gs-int div,.gs-paz div{margin:0}
     h2{font-size:1.05rem;text-align:center;letter-spacing:.5px;margin:8px 0 20px}
     .ic-meta{font-size:.9rem;margin-bottom:10px}
     .ic-meta div{margin-bottom:3px}
@@ -14918,18 +15050,12 @@ function stampaScoreTev(){
       <button onclick="window.print()">🖨️ Stampa</button>
       <button class="sec" onclick="window.close()">Chiudi</button>
     </div>
-    ${printHeaderHtml()}
-    <h2>VALUTAZIONE DEL RISCHIO TEV IN GRAVIDANZA</h2>
-    <div class="ic-meta">
-      <div><strong>Paziente:</strong> ${_escHtml(nome)} &nbsp;·&nbsp; <strong>Data di nascita:</strong> ${nascita}</div>
-      <div><strong>Settimane gestazionali:</strong> ${_escHtml(settimane)} &nbsp;·&nbsp; <strong>Data:</strong> ${dataC}</div>
-    </div>
+    ${intest}
+    <h2 style="margin-top:14px">VALUTAZIONE DEL RISCHIO TEV IN GRAVIDANZA</h2>
+    ${settimane?`<div class="ic-meta"><strong>Settimane gestazionali:</strong> ${_escHtml(settimane)}</div>`:''}
     ${sezioniHtml}
     <div class="totale"><span>SCORE TOTALE</span><span>${tot}</span></div>
-    <div class="note">
-      <strong>Trombofilia alto rischio:</strong> deficit AT III, sindrome da anticorpi anti-fosfolipidi, difetti combinati, difetti omozigoti (omozigosi o doppia eterozigosi FV o FII), deficit Proteina C e S.<br>
-      <strong>Trombofilia basso rischio:</strong> mutazione gene protrombina, mutazione fattore V Leiden in eterozigosi.
-    </div>
+    <!-- Dalla 1.9.9 in stampa niente note sulla trombofilia (restano a schermo) -->
     <div class="firme">
       <div class="l">Data</div>
       <div class="l">${_escHtml(c.firma||gsUserNome||'')}</div>
@@ -15264,10 +15390,13 @@ function _gsCssDocumento(l, M){
 .gs-tit{font-size:14pt;font-weight:700;text-align:center;text-transform:uppercase;margin-top:12px;}
 .gs-sub{font-size:11pt;text-align:center;}
 .gs-sez{font-size:12pt;font-weight:700;text-transform:uppercase;padding-top:1.32em;}
-.gs-riga{font-size:12pt;overflow-wrap:anywhere;text-align:justify;hyphens:auto;}
+.gs-sez.centro{text-align:center;}
+.gs-riga{font-size:12pt;overflow-wrap:break-word;text-align:justify;}
+/* 1.9.9: niente sillabazione automatica (hyphens:auto): nel PDF html2canvas disegnava le parole sillabate una sopra l'altra a inizio riga. La riga spezzata tra due fogli resta giustificata (spz). */
 .gs-riga b{font-weight:400;}
 .gs-riga.gr b{font-weight:700;}
 .gs-riga.sp{padding-top:1.32em;}
+.gs-riga.spz{text-align-last:justify;}
 .gs-riga.tgr,.gs-riga.tgr b{font-weight:700;}
 .gs-riga.nota{font-size:10pt;font-style:italic;}
 .gs-riga.nota b{font-weight:400;}
@@ -15294,7 +15423,7 @@ function _gsBlocchiReferto(v, c, perCartella){
     if(!valid.length) return;
     // Sezioni senza titolo (es. conclusioni ostetriche su una riga): la riga
     // vuota prima la mette la prima riga.
-    if(!s.senzaTitolo) b.push({html:`<div class="gs-sez">${_escHtml(s.title)}</div>`, lega:true});
+    if(!s.senzaTitolo) b.push({html:`<div class="gs-sez${s.titoloCentrato?' centro':''}">${_escHtml(s.title)}</div>`, lega:true});
     // Nel Word le voci di esame obiettivo ed ecografia sono in grassetto.
     const gr=/esame obiettivo|ecograf|biometria|doppler/i.test(s.title);
     valid.forEach((r,ri)=>{
@@ -15331,7 +15460,7 @@ function _gsElementoBlocco(b){
   if(b.testo!=null){
     const et=b.etichetta?`<b>${_escHtml(b.etichetta)}:</b> `:'';
     const st=b.stile==='nota'?' nota':b.stile==='grassetto'?' tgr':b.stile==='valoreGrassetto'?' vgr':'';
-    t.innerHTML=`<div class="gs-riga${b.cont?' cont':''}${b.gr?' gr':''}${st}${b.sp?' sp':''}">${et}${b.testo.trim()?_escHtml(b.testo):'&nbsp;'}</div>`;
+    t.innerHTML=`<div class="gs-riga${b.cont?' cont':''}${b.gr?' gr':''}${st}${b.sp?' sp':''}${b.spezzata?' spz':''}">${et}${b.testo.trim()?_escHtml(b.testo):'&nbsp;'}</div>`;
   } else t.innerHTML=b.html.trim();
   const el=t.content.firstElementChild;
   if(b.lega) el.dataset.lega='1';
@@ -15353,7 +15482,7 @@ async function _gsImpagina(contenitore, documenti, opz){
   const pagine=[]; let corpo=null;
   const nuovaPagina=()=>{
     const pg=document.createElement('div'); pg.className='gs-pg';
-    pg.innerHTML=`${pagine.length?`<div class="gs-pg-testa"><span>${opz.testa}</span><span>${opz.testaDx||''}</span></div>`:''}<div class="gs-pg-corpo"></div><div class="gs-pg-piede"><span>${_escHtml(opz.piede||'')}</span><span class="gs-pg-num"></span></div>`;
+    pg.innerHTML=`${pagine.length?`<div class="gs-pg-testa"><span>${opz.testa}</span><span>${opz.testaDx||''}</span></div>`:''}<div class="gs-pg-corpo"></div><div class="gs-pg-piede"><span>${_escHtml(opz.piede||'')}</span><span class="gs-pg-num">&nbsp;</span></div>`;
     contenitore.appendChild(pg); pagine.push(pg);
     corpo=pg.querySelector('.gs-pg-corpo');
   };
@@ -15377,7 +15506,7 @@ async function _gsImpagina(contenitore, documenti, opz){
     }
     if(el) el.remove();
     if(!meglio) return null;
-    return [{...b, testo:parole.slice(0,meglio).join(' ')}, {...b, etichetta:'', testo:parole.slice(meglio).join(' '), cont:true, sp:false}];
+    return [{...b, testo:parole.slice(0,meglio).join(' '), spezzata:true}, {...b, etichetta:'', testo:parole.slice(meglio).join(' '), cont:true, sp:false, spezzata:false}];
   };
   documenti.forEach((blocchi,di)=>{
     if(di===0 || corpo.children.length) nuovaPagina();
@@ -15749,8 +15878,9 @@ function _getRefertoSezioniBase(v){
         ['Patologie',o.patologie],['Terapie in atto',o['terapie-atto']],['Allergie',o.allergie],
         ['Fumo',o.fumo],['Familiarità',o.familiarita],['Anamnesi partner',o.partner]
       ]},
-      // Senza titolo di sezione: «VISITA OSTETRICA» è già il titolo del referto
-      {icon:'',title:'Visita Ostetrica',senzaTitolo:true,rows:[
+      // Dalla 1.9.9 (richiesta della dottoressa) la parte della visita ha il suo
+      // titolo in grassetto, al centro, subito prima di «Settimane».
+      {icon:'',title:'Visita ostetrica ed ecografia',titoloCentrato:true,rows:[
         ['Settimane',o.settimane],['PA',o.pressione],['Score TEV',o['score-tev']],
         ['',_refInRiga([['Peso attuale',o.peso?o.peso+' kg':''],['Incremento ponderale',o.incremento]])],
         ['',o.referto,{spazio:true}],
