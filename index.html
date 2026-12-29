@@ -637,6 +637,12 @@ body.dark-mode .mfv-guida b{color:var(--label);}
 .ob-datazione-rapida select{flex:0 0 auto;width:auto;font-size:.8rem;padding:6px 8px;}
 .ob-datazione-rapida input{flex:1;min-width:0;font-size:.85rem;padding:6px 8px;}
 .ob-pv-fonte{font-size:.72rem;color:var(--label3);margin-top:3px;}
+.stev-doc{display:flex;flex-direction:column;gap:6px;margin-top:8px;padding:10px 12px;border:1px solid var(--separator);border-radius:10px;}
+.stev-doc a{color:var(--primary);text-decoration:none;font-size:.85rem;font-weight:600;}
+.ob-nota-eco-btn{margin-top:8px;}
+.ob-nota-eco-btn.attivo{background:var(--primary-dim);color:var(--primary);}
+.section-card.ob-nota-eco{margin:8px 0 0;padding:10px 12px;background:var(--surface2);box-shadow:none;border:1px dashed var(--separator);}
+.section-card.ob-nota-eco h4{font-size:.8rem;margin-bottom:6px;}
 .ob-allerta-peso{background:#fdecec;border:1px solid #f5b5b5;border-left:4px solid var(--red);border-radius:8px;padding:8px 10px;color:#9b1c1c;}
 input.ob-settimane-big{font-size:1.5rem;font-weight:800;font-family:var(--font-serif);letter-spacing:0.5px;text-align:center;padding:8px 10px;color:var(--primary);}
 .ob-settimane-recalc{flex-shrink:0;width:34px;height:34px;border-radius:9px;border:1px solid var(--separator);background:var(--surface2);cursor:pointer;font-size:0.95rem;color:var(--label3);}
@@ -3012,6 +3018,15 @@ body.dark-mode{--purple:#a78bfa;--teal:#38bdf8;}
       <strong>Trombofilia alto rischio:</strong> deficit AT III, sindrome da anticorpi anti-fosfolipidi, difetti combinati, difetti omozigoti (omozigosi o doppia eterozigosi FV o FII), deficit Proteina C e S.<br>
       <strong>Trombofilia basso rischio:</strong> mutazione gene protrombina, mutazione fattore V Leiden in eterozigosi.
     </div>
+    <!-- 1.9.10: documenti della dottoressa da consultare, a score calcolato, per l'eventuale prescrizione di EBPM -->
+    <div style="margin-bottom:14px;">
+      <button type="button" class="btn btn-ghost btn-sm" id="stev-doc-btn" onclick="const d=document.getElementById('stev-doc');d.style.display=d.style.display==='none'?'':'none'">📚 Documenti per la terapia (EBPM)</button>
+      <div id="stev-doc" class="stev-doc" style="display:none">
+        <a href="documenti-tev/tev-valore-score-prescrizione-ebpm.pdf" target="_blank" rel="noopener">📄 Valore score TEV e prescrizione EBPM</a>
+        <a href="documenti-tev/tev-condizioni-predisponenti.pdf" target="_blank" rel="noopener">📄 TEV: condizioni predisponenti</a>
+        <a href="documenti-tev/tev-rischio-gravidanza-precisazioni.pdf" target="_blank" rel="noopener">📄 Rischio TEV in gravidanza: precisazioni</a>
+      </div>
+    </div>
     <div style="display:flex;gap:10px;flex-wrap:wrap;margin-bottom:16px;">
       <button class="btn btn-primary" onclick="salvaScoreTev()">💾 Salva nell'archivio della paziente</button>
       <button class="btn btn-ghost" onclick="stampaScoreTev()">🖨️ Stampa</button>
@@ -3578,13 +3593,14 @@ body.dark-mode{--purple:#a78bfa;--teal:#38bdf8;}
                     <input id="ob-settimane" class="ob-settimane-big" placeholder="es. 24+3" oninput="calcIncrementoPonderale()">
                     <button type="button" class="ob-settimane-recalc" onclick="ricalcolaSettimaneOb(true)" title="Ricalcola dalle date della gravidanza">↻</button>
                   </div>
-                  <!-- 1.9.9: UM reinseribile qui (da amenorrea o ecografica) per avere le settimane precise senza tornare all'anamnesi -->
+                  <!-- 1.9.10: qui si sceglie da quale UM contare le settimane di questa visita; UM ed EPP dell'anamnesi non vengono modificate -->
                   <div class="ob-datazione-rapida">
-                    <select id="ob-pv-um-tipo" onchange="obDatazioneRapida()" title="Da quale UM calcolare le settimane">
+                    <select id="ob-pv-um-tipo" onchange="obCambiaTipoUm()" title="Da quale UM calcolare le settimane di questa visita (l'anamnesi non cambia)">
+                      <option value="">Automatica</option>
                       <option value="um">UM da amenorrea</option>
                       <option value="um-eco">UM ecografica</option>
                     </select>
-                    <input type="date" id="ob-pv-um" onchange="obDatazioneRapida()" title="Inserisci o correggi l'UM: le settimane si ricalcolano">
+                    <input type="date" id="ob-pv-um" onchange="obDatazioneRapida()" title="Data dell'UM usata per le settimane di questa visita (non modifica l'anamnesi)">
                   </div>
                   <div id="ob-pv-fonte" class="ob-pv-fonte"></div>
                 </div>
@@ -3686,6 +3702,17 @@ body.dark-mode{--purple:#a78bfa;--teal:#38bdf8;}
                 <option data-full="NT: Feto singolo, dotato di attività cardiaca e motoria, con CRL corrispondente a ___ settimane gestazionali. L'esplorazione dell'anatomia fetale di base, limitata dall'epoca gestazionale, ha permesso di visualizzare: Estremo cefalico: presenza delle ossa del cranio; linea mediana; plessi coroidei all'interno dei ventricoli. Addome: normale inserzione del cordone ombelicale; stomaco evidenziato ed omolaterale al cuore; arti superiori e inferiori; liquido amniotico nella norma; placenta normale. La misurazione della translucenza nucale (NT) è risultata pari a ___ mm.">NT (translucenza)</option>
               </select>
               <textarea id="ob-eco1" rows="4" style="margin-top:6px"></textarea>
+              <!-- 1.9.10: note ecografiche di questa ecografia, nel referto subito sotto, in corsivo più piccolo -->
+              <button type="button" class="btn btn-ghost btn-sm ob-nota-eco-btn" id="ob-eco1-note-btn" onclick="obMostraNoteEco('eco1')">📝 Note</button>
+              <div class="section-card ob-nota-eco" id="ob-eco1-note-box" style="display:none">
+                <h4 data-icon="📝">Note ecografiche I trimestre</h4>
+                <select onchange="appendOBText('ob-eco1-note',this.options[this.selectedIndex].dataset.full||'')">
+                  <option value="">-- Aggiungi nota --</option>
+                  <option data-full="DATAZIONE: Si spiega alla paziente che l'ecografia in data odierna è finalizzata alla datazione della gravidanza e non allo screening delle cromosomopatie.">Datazione</option>
+                  <option data-full="ECO 1 TRIM: Si raccomanda esecuzione di ecografia morfologica di screening del II trimestre a 19-21 settimane gestazionali per la valutazione dell'anatomia fetale.">Eco 1 Trim</option>
+                </select>
+                <textarea id="ob-eco1-note" rows="3" style="margin-top:6px" oninput="obAggiornaNoteEco()"></textarea>
+              </div>
             </div>
 
             <div class="section-card">
@@ -3706,6 +3733,16 @@ body.dark-mode{--purple:#a78bfa;--teal:#38bdf8;}
                 <option data-full="Feto singolo in presentazione cefalica, dotato di attività cardiaca e motoria. Biometria fetale regolare con peso stimato ___ gr (+/- 10%). Visualizzati: trigono del ventricolo laterale distale, 4 camere cardiache, stomaco, reni e vescica a regolare riempimento. Il liquido amniotico è normalmente rappresentato (VTM ___ cm). La placenta appare normalmente inserita sulla parete anteriore.">Eco III Trimestre</option>
               </select>
               <textarea id="ob-eco3" rows="3" style="margin-top:6px"></textarea>
+              <!-- 1.9.10: note ecografiche di questa ecografia, nel referto subito sotto, in corsivo più piccolo -->
+              <button type="button" class="btn btn-ghost btn-sm ob-nota-eco-btn" id="ob-eco3-note-btn" onclick="obMostraNoteEco('eco3')">📝 Note</button>
+              <div class="section-card ob-nota-eco" id="ob-eco3-note-box" style="display:none">
+                <h4 data-icon="📝">Note ecografiche III trimestre</h4>
+                <select onchange="appendOBText('ob-eco3-note',this.options[this.selectedIndex].dataset.full||'')">
+                  <option value="">-- Aggiungi nota --</option>
+                  <option data-full="ECO 3 TRIM: Per 'visualizzato' si intende che l'organo o apparato indagato presenta caratteristiche ecografiche regolari per l'età gestazionale. La stima del peso fetale è inficiata da un errore uguale o superiore al +/- 10% e non è raccomandata se non in casi selezionati. Si informa la persona assistita/coppia degli esiti dell'esame ecografico effettuato e dei suoi limiti nella individuazione delle anomalie fetali. Il riconoscimento delle malformazioni non è un obiettivo specifico della ecografia del terzo trimestre nelle gravidanze a basso rischio. – Linee Guida SIEOG.">Eco 3 Trim</option>
+                </select>
+                <textarea id="ob-eco3-note" rows="3" style="margin-top:6px" oninput="obAggiornaNoteEco()"></textarea>
+              </div>
             </div>
 
             <div class="section-card informativa-card">
@@ -5884,8 +5921,8 @@ const OB_FIELDS=[
   'altezza','peso-pregrav','bmi','screening-cervicale','chirurgia','herpes','patologie',
   'terapie-atto','allergie','fumo','familiarita','partner',
   // Visita & Eco
-  'settimane','pressione','score-tev','peso','incremento','referto','esami-visite','esami-eco','esami-lab','vo',
-  'ecografo','sonda','fattori-limitanti','eco1','eco23','eco3',
+  'settimane','pv-um-tipo','pv-um','pressione','score-tev','peso','incremento','referto','esami-visite','esami-eco','esami-lab','vo',
+  'ecografo','sonda','fattori-limitanti','eco1','eco1-note','eco23','eco3','eco3-note',
   // Consenso/i informato/i selezionato/i e firmato/i per questa visita (JSON: {titoli:[...],testoCombinato,nome,data,firma})
   'consenso-visita',
   // Biometria
@@ -5914,6 +5951,7 @@ function setObData(data){
   obToggleImmuno();
   calcBMIPregravidico();
   obAvvisoPressione();
+  obAggiornaNoteEco();
   if(typeof calcIncrementoPonderale==='function') calcIncrementoPonderale();
   calcEFWOb(); // ricalcola il peso stimato se la biometria è presente (sovrascrive il valore salvato coi campi correnti)
   if(typeof aggiornaPercentili==='function') aggiornaPercentili();
@@ -5925,6 +5963,7 @@ const OB_CAMPI_RIPORTATI=[
   'eta','para','gruppo','immunoprofilassi','tipo-grav','um','epp','um-eco','epp-eco',
   'altezza','peso-pregrav','bmi','screening-cervicale','chirurgia','herpes','patologie',
   'terapie-atto','allergie','fumo','familiarita','partner',
+  'pv-um-tipo', // 1.9.10: la scelta UM amenorrea/ecografica resta per le visite dopo
   'score-tev','esami-visite','esami-eco','esami-lab'];
 
 // GINECOLOGIA — campi riportati da una visita ginecologica precedente della
@@ -6078,6 +6117,24 @@ function obAvvisoPressione(){
 // ── Funzioni di supporto modulo OSTETRICO ──
 // Aggiunge testo a un campo (input o textarea), su nuova riga, ignorando stringhe vuote.
 function appendOBText(id, text){ appendComboText(id, text); }
+// Note ecografiche sotto Eco I e III trimestre (1.9.10): il tasto «Note» apre
+// il riquadro; se la nota è già compilata il riquadro resta aperto.
+function obMostraNoteEco(campo){
+  const box=document.getElementById('ob-'+campo+'-note-box');
+  if(!box) return;
+  const apri=box.style.display==='none';
+  box.style.display=apri?'':'none';
+  document.getElementById('ob-'+campo+'-note-btn')?.classList.toggle('attivo',apri);
+}
+function obAggiornaNoteEco(){
+  ['eco1','eco3'].forEach(campo=>{
+    const pieno=!!(document.getElementById('ob-'+campo+'-note')?.value||'').trim();
+    const box=document.getElementById('ob-'+campo+'-note-box');
+    if(box && pieno) box.style.display='';
+    if(box && !pieno && document.activeElement!==document.getElementById('ob-'+campo+'-note')) box.style.display='none';
+    document.getElementById('ob-'+campo+'-note-btn')?.classList.toggle('attivo',box?box.style.display!=='none':false);
+  });
+}
 
 // Mostra il box immunoprofilassi anti-D se l'emogruppo indica Rh negativo (per coerenza, anche se non sempre usato)
 function obToggleImmuno(){
@@ -6118,6 +6175,7 @@ function _pazienteRhNegativo(p){
 
 // EPP automatica dall'UM (regola di Naegele, senza la durata del ciclo)
 function calcEPPAuto(){
+  _obPvSegueAnamnesi('um');
   const um=document.getElementById('ob-um')?.value;
   const out=document.getElementById('ob-epp');
   const epp=calcEPP(um);
@@ -6128,6 +6186,7 @@ function calcEPPAuto(){
 
 // EPP ecografica dall'UM ecografica
 function calcEPPEcoAuto(){
+  _obPvSegueAnamnesi('um-eco');
   const um=document.getElementById('ob-um-eco')?.value;
   const out=document.getElementById('ob-epp-eco');
   const epp=calcEPP(um);
@@ -6714,59 +6773,92 @@ function cambiaDataVisitaEditor(){
 function ricalcolaSettimaneOb(force){
   const campo = document.getElementById('ob-settimane');
   if(!campo) return;
-  const p = DB.pazienti.find(x=>x.id===curPaz);
-  const sett = calcolaSettimaneGravidanza(p, curGravidanzaId, dataVisitaEditor()||new Date(), {
-    um: document.getElementById('ob-um')?.value,
-    umEco: document.getElementById('ob-um-eco')?.value,
-    epp: document.getElementById('ob-epp')?.value,
-    eppEco: document.getElementById('ob-epp-eco')?.value
-  });
+  // 1.9.10: se nei Parametri visita la dottoressa ha scelto da quale UM
+  // contare (amenorrea o ecografica), le settimane seguono quella scelta.
+  const scelta=_obPvScelta();
+  let sett=scelta?calcSettimaneDaUM(scelta.data, dataVisitaEditor()||new Date()):null;
+  if(!sett){
+    const p = DB.pazienti.find(x=>x.id===curPaz);
+    sett = calcolaSettimaneGravidanza(p, curGravidanzaId, dataVisitaEditor()||new Date(), {
+      um: document.getElementById('ob-um')?.value,
+      umEco: document.getElementById('ob-um-eco')?.value,
+      epp: document.getElementById('ob-epp')?.value,
+      eppEco: document.getElementById('ob-epp-eco')?.value
+    });
+  }
   if(sett && (force || !campo.value.trim())) campo.value = sett;
   obAggiornaDatazioneRapida();
   if(typeof calcIncrementoPonderale==='function') calcIncrementoPonderale();
 }
-// Parametri visita (1.9.9): mostra da quale UM vengono le settimane e permette
-// di reinserirla qui. L'UM scritta qui va anche nella Datazione (anamnesi),
-// così si salva con la visita e ricalcola l'EPP.
-function _obUmCorrente(){
+// Parametri visita (1.9.10, mail della dottoressa del 28/12 sera): qui si
+// sceglie SOLO da quale UM contare le settimane di questa visita.
+// UM da amenorrea, UM ecografica ed EPP dell'anamnesi restano come sono:
+// cambiano soltanto se la dottoressa le modifica nella Datazione
+// dell'anamnesi. (Nella 1.9.9 l'UM scritta qui veniva copiata in anamnesi.)
+const _OB_UM_NOME={'um':'UM da amenorrea','um-eco':'UM ecografica'};
+// UM dell'anamnesi di questa visita o, se vuota, delle visite precedenti della gravidanza
+function _obUmDa(tipo){
+  const qui=document.getElementById('ob-'+tipo)?.value||'';
+  if(qui) return qui;
   const p=DB.pazienti.find(x=>x.id===curPaz);
-  const loc=k=>document.getElementById('ob-'+k)?.value||'';
-  const daVisite=k=>{
-    const vv=((p&&p.visite)||[]).filter(v=>(v.tipo==='ob'||v.tipo==='eco')&&!v.annullata&&(!curGravidanzaId||v.gravidanzaId===curGravidanzaId)).sort((a,b)=>new Date(b.data)-new Date(a.data));
-    for(const v of vv){ const d=v.obData||v.ecoData; if(d&&d[k]) return d[k]; }
-    return '';
-  };
-  const eco=loc('um-eco')||daVisite('um-eco'), um=loc('um')||daVisite('um');
+  const vv=((p&&p.visite)||[]).filter(v=>(v.tipo==='ob'||v.tipo==='eco')&&!v.annullata&&(!curGravidanzaId||v.gravidanzaId===curGravidanzaId)).sort((a,b)=>new Date(b.data)-new Date(a.data));
+  for(const v of vv){ const d=v.obData||v.ecoData; if(d&&d[tipo]) return d[tipo]; }
+  return '';
+}
+// Scelta automatica (come prima): l'ecografica se c'è, altrimenti quella da amenorrea
+function _obUmCorrente(){
+  const eco=_obUmDa('um-eco'), um=_obUmDa('um');
   return eco?{tipo:'um-eco',data:eco}:um?{tipo:'um',data:um}:null;
 }
-function obAggiornaDatazioneRapida(scelta){
+// Scelta fatta dalla dottoressa nei Parametri visita (null = automatica)
+function _obPvScelta(){
+  const tipo=document.getElementById('ob-pv-um-tipo')?.value||'';
+  if(!tipo) return null;
+  const data=document.getElementById('ob-pv-um')?.value||_obUmDa(tipo);
+  return data?{tipo,data}:null;
+}
+function obAggiornaDatazioneRapida(){
   const sel=document.getElementById('ob-pv-um-tipo'), dt=document.getElementById('ob-pv-um'), fonte=document.getElementById('ob-pv-fonte');
   if(!sel||!dt) return;
-  const u=scelta||_obUmCorrente();
-  if(u){ sel.value=u.tipo; dt.value=u.data; }
+  let u, nota='';
+  if(!sel.value){
+    u=_obUmCorrente();
+    dt.value=u?u.data:'';
+    dt.dataset.tipoAuto=u?u.tipo:'';
+  } else {
+    if(!dt.value) dt.value=_obUmDa(sel.value);
+    u=dt.value?{tipo:sel.value,data:dt.value}:null;
+    const ana=document.getElementById('ob-'+sel.value)?.value||'';
+    if(u && ana && ana!==u.data) nota=' · data usata solo per questa visita (l\'anamnesi non cambia)';
+  }
   if(fonte){
     const sett=document.getElementById('ob-settimane')?.value||'';
-    fonte.textContent=u&&sett?`Settimane calcolate dall'${u.tipo==='um-eco'?'UM ecografica':'UM da amenorrea'} del ${new Date(u.data).toLocaleDateString('it-IT')}`:(sett?'':'Inserisci l\'UM per calcolare le settimane');
+    fonte.textContent=u&&sett?`Settimane calcolate dall'${_OB_UM_NOME[u.tipo]} del ${new Date(u.data).toLocaleDateString('it-IT')}${sel.value?'':' (scelta automatica)'}${nota}`:(sett?'':'Inserisci l\'UM per calcolare le settimane');
   }
 }
+// Cambio del tipo di UM: si riparte dalla data scritta in anamnesi per quel tipo
+function obCambiaTipoUm(){
+  const sel=document.getElementById('ob-pv-um-tipo'), dt=document.getElementById('ob-pv-um');
+  if(!sel||!dt) return;
+  dt.value=sel.value?_obUmDa(sel.value):'';
+  if(sel.value && !dt.value && typeof gsToast==='function') gsToast(`Nell'anamnesi manca l'${_OB_UM_NOME[sel.value]}: scrivi qui la data o compilala nella Datazione`,'gs-error');
+  ricalcolaSettimaneOb(true);
+}
+// Data scritta a mano nei Parametri visita: vale solo per le settimane di
+// questa visita, non viene copiata nell'anamnesi.
 function obDatazioneRapida(){
-  const tipo=document.getElementById('ob-pv-um-tipo')?.value||'um';
-  const data=document.getElementById('ob-pv-um')?.value||'';
-  const campo=document.getElementById('ob-settimane');
-  if(!data){ obAggiornaDatazioneRapida(); return; }
-  const dest=document.getElementById('ob-'+tipo);
-  if(dest){
-    dest.value=data;
-    const out=document.getElementById(tipo==='um-eco'?'ob-epp-eco':'ob-epp'), epp=calcEPP(data);
-    if(out) out.value=epp?epp.toLocaleDateString('it-IT',{day:'numeric',month:'long',year:'numeric'}):'';
-  }
-  // La dottoressa ha scelto lei da quale UM partire: le settimane seguono
-  // quella, anche se nella gravidanza c'è anche l'altra.
-  const sett=calcSettimaneDaUM(data, dataVisitaEditor()||new Date());
-  if(campo) campo.value=sett||'';
-  obAggiornaDatazioneRapida({tipo,data});
-  if(typeof calcIncrementoPonderale==='function') calcIncrementoPonderale();
+  const sel=document.getElementById('ob-pv-um-tipo'), dt=document.getElementById('ob-pv-um');
+  if(!sel||!dt) return;
+  if(!sel.value) sel.value=dt.dataset.tipoAuto||'um';
+  if(!dt.value){ ricalcolaSettimaneOb(true); return; }
+  const sett=calcSettimaneDaUM(dt.value, dataVisitaEditor()||new Date());
   if(!sett && typeof gsToast==='function') gsToast('⚠️ Con questa UM le settimane non sono valide (data futura o oltre 45 settimane)','gs-error');
+  ricalcolaSettimaneOb(true);
+}
+// Se la dottoressa cambia l'UM nell'anamnesi, i Parametri visita la seguono
+function _obPvSegueAnamnesi(tipo){
+  const sel=document.getElementById('ob-pv-um-tipo'), dt=document.getElementById('ob-pv-um');
+  if(sel && dt && sel.value===tipo) dt.value=document.getElementById('ob-'+tipo)?.value||'';
 }
 
 let curPaz = null, curVisita = null, curMode = 'gyno', calDate = new Date();
@@ -15407,6 +15499,7 @@ function _gsCssDocumento(l, M){
 .gs-firma .fl{margin-top:2px;letter-spacing:0;}
 `;
 }
+function _refPA(pa){ const t=String(pa||'').trim(); return !t?'':/mm\s*hg/i.test(t)?t:t+' mmHg'; }
 function _gsDataIt(d){ if(!d) return '–'; const x=new Date(d); return isNaN(x)?String(d):x.toLocaleDateString('it-IT'); }
 
 // Blocchi di un referto: titolo, sezioni, righe e firma. Ogni riga del testo
@@ -15856,7 +15949,11 @@ function _getRefertoSezioniBase(v){
     const esami=[['ECOGRAFIE',o['esami-eco']],['ESAMI',o['esami-lab']],['VISITE/CONSULENZE',o['esami-visite']]].filter(pieno);
     if(esami.length) esami[0][2]={spazio:true};
     const sezEco={icon:'',title:_refTitoloEco(o.ecografo,o.sonda,', '),rows:[
-      ['Fattori limitanti',o['fattori-limitanti']],['Eco I trimestre',o.eco1],['Eco II-III trimestre',o.eco23],['Eco III trimestre',o.eco3]
+      ['Fattori limitanti',o['fattori-limitanti']],['Eco I trimestre',o.eco1],
+      // 1.9.10: note subito sotto la loro ecografia, in corsivo e più piccole
+      ['',o['eco1-note'],{stile:'nota'}],
+      ['Eco II-III trimestre',o.eco23],['Eco III trimestre',o.eco3],
+      ['',o['eco3-note'],{stile:'nota'}]
     ]};
     const [sezBio,sezDop]=_refBioDop({epoca:o['bio-epoca'],crl:o['bio-crl'],bpd:o['bio-bpd'],hc:o['bio-hc'],ac:o['bio-ac'],fl:o['bio-fl'],peso:o['bio-peso'],
       ua:o['doppler-ua-pi'],uaFl:o['doppler-ua-flusso'],mca:o['doppler-mca-pi'],mcaV:o['doppler-mca-vmax'],cpr:o['doppler-cpr'],
@@ -15881,7 +15978,8 @@ function _getRefertoSezioniBase(v){
       // Dalla 1.9.9 (richiesta della dottoressa) la parte della visita ha il suo
       // titolo in grassetto, al centro, subito prima di «Settimane».
       {icon:'',title:'Visita ostetrica ed ecografia',titoloCentrato:true,rows:[
-        ['Settimane',o.settimane],['PA',o.pressione],['Score TEV',o['score-tev']],
+        // 1.9.10: PA e Score TEV con l'etichetta non in grassetto; PA in mmHg
+        ['Settimane',o.settimane],['PA',_refPA(o.pressione),{etichettaGr:false}],['Score TEV',o['score-tev'],{etichettaGr:false}],
         ['',_refInRiga([['Peso attuale',o.peso?o.peso+' kg':''],['Incremento ponderale',o.incremento]])],
         ['',o.referto,{spazio:true}],
         ...esami,
